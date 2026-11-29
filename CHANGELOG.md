@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.31.0] - 2026-11-29
+
+### Added (AGB-1203, epic AGB-1173 Studio Pack v1; strictly additive: optional properties only, nothing removed, renamed or narrowed, no `required` list changes)
+
+- `stage` `wait`: optional `message` (one plain sentence for the person), `position`, `ahead` and `etaMinutes` (place in line and about how long, for the reasons `claim` and `capacity`), `load` and `limit` (reason `busy`), `lowDisk` (reason `busy`, the Runner's own words about free disk space). An older Worker never sends them.
+- `stage` `actual`: optional `tokensFresh` (the Worker already sent it) and `tokens`, THE one token figure of a stage (fresh tokens, or read plus written for an older Runner), so the card and the timeline show the same number. `tokensIn` is read and `tokensOut` is written; show them only with those words.
+- **Not published and not tagged**: publish by hand with the owner's OK, then bump `^2.31.0` in the app, Worker and Runner. The Worker already sends these fields; the installed 2.30.0 schema has `additionalProperties: false` on `wait` and `actual`, so an app that validates a status response against 2.30.0 would refuse them until it is built on 2.31.0.
+
 ## [2.30.0] - 2026-11-29
 
 ### Added (AGB-1195, epic AGB-1173 Studio Pack v1; strictly additive: one optional property, nothing removed, renamed or narrowed, no `required` list changes)

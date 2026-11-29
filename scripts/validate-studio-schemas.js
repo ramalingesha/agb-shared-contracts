@@ -333,6 +333,27 @@ test('lesson-view 2.30.0: a mark may carry updating (boolean); absent is valid, 
   expectInvalid('lesson-view', v, 'additionalProperties', 'other');
 });
 
+test('stage 2.31.0: wait may carry message, position, ahead, etaMinutes, load, limit, lowDisk; actual may carry tokens and tokensFresh; junk is refused', () => {
+  const s = example('stage');
+  s.wait = { reason: 'claim', message: '2nd in line, about 12 minutes before it starts.', position: 2, ahead: 1, etaMinutes: 12 };
+  expectValid('stage', s);
+  s.wait = { reason: 'busy', detail: 'load 4.6 per core, limit 4', load: 4.6, limit: 4, message: 'Waiting for the computer to be less busy (load 4.6 per core, limit 4).' };
+  expectValid('stage', s);
+  s.wait = { reason: 'busy', lowDisk: '2.1 GB free, needs 3 GB' };
+  expectValid('stage', s);
+  s.wait = { reason: 'claim', position: 0 };
+  expectInvalid('stage', s, 'minimum', 'position');
+  s.wait = { reason: 'claim', etaMinutes: 'soon' };
+  expectInvalid('stage', s, 'type', 'etaMinutes');
+  s.wait = { reason: 'claim', other: 1 };
+  expectInvalid('stage', s, 'additionalProperties', 'other');
+  delete s.wait;
+  s.actual = { activeMs: 1000, tokens: 138680, tokensFresh: 138680, tokensIn: 398030, tokensOut: 25017 };
+  expectValid('stage', s);
+  s.actual = { tokens: -1 };
+  expectInvalid('stage', s, 'minimum', 'tokens');
+});
+
 test('template-generate: base, style and names are optional and checked (2.16.0)', () => {
   const t = example('template-generate');
   t.items[0].base = true; t.items[0].style = 'simple';
