@@ -1024,9 +1024,11 @@ test('2.29.0 is purely additive against the 2.28.0 tag (learning-event, progress
 
 test('2.29.0 the README, CHANGELOG and docs name the new version', () => {
   const v = require('../package.json').version;
-  assert.equal(v, '2.29.0');
+  // 2.30.0 (AGB-1195): a later release moves the package version on; the 2.29.0 entry stays in the CHANGELOG and the docs name the CURRENT version.
+  const [maj, min] = v.split('.').map(Number);
+  assert.ok(maj === 2 && min >= 29, v);
   assert.match(fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'), /^## \[2\.29\.0\]/m);
-  for (const f of ['docs/CODEBASE_MAP.md', 'docs/ARCHITECTURE.md']) assert.match(fs.readFileSync(path.join(ROOT, f), 'utf8'), /version 2\.29\.0/, f);
+  for (const f of ['docs/CODEBASE_MAP.md', 'docs/ARCHITECTURE.md']) assert.ok(fs.readFileSync(path.join(ROOT, f), 'utf8').includes(`version ${v}`), f);
 });
 
 console.log(`\nDashboard contracts: ${passed} passed, ${failures} failed`);
