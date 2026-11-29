@@ -183,6 +183,10 @@
                 },
                 "reason": {
                   "type": "string"
+                },
+                "updating": {
+                  "type": "boolean",
+                  "description": "2.30.0 (AGB-1195): true while an Update of this section is running or its new text waits in the draft. Absent means not updating (older Workers never send it)."
                 }
               }
             },

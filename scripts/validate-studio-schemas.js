@@ -320,6 +320,19 @@ test('lesson-view: example valid; a card needs offered and a five-language-capab
   expectInvalid('lesson-view', noLabel, 'required', 'en');
 });
 
+test('lesson-view 2.30.0: a mark may carry updating (boolean); absent is valid, a non-boolean is not', () => {
+  const v = example('lesson-view');
+  const base = { section: 's2', state: 'out-of-date', reason: 'The master changed here after this style was written.' };
+  v.cards[0].marks = [base];
+  expectValid('lesson-view', v);
+  v.cards[0].marks = [{ ...base, updating: true }, { section: 's3', state: 'missing', updating: false }];
+  expectValid('lesson-view', v);
+  v.cards[0].marks = [{ ...base, updating: 'yes' }];
+  expectInvalid('lesson-view', v, 'type', 'updating');
+  v.cards[0].marks = [{ ...base, other: 1 }];
+  expectInvalid('lesson-view', v, 'additionalProperties', 'other');
+});
+
 test('template-generate: base, style and names are optional and checked (2.16.0)', () => {
   const t = example('template-generate');
   t.items[0].base = true; t.items[0].style = 'simple';
