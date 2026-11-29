@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.30.0] - 2026-11-29
+
+### Added (AGB-1195, epic AGB-1173 Studio Pack v1; strictly additive: one optional property, nothing removed, renamed or narrowed, no `required` list changes)
+
+- `lesson-view` card `marks[]`: optional `updating` (boolean). True while an Update of that section is running or its new text waits in the draft; absent means not updating (an older Worker never sends it, so an app reads absent as false). Until now an app had to detect it from the Worker's reason text. Types regenerated (`types/studio/index.d.ts`). **Not published and not tagged**: publish by hand with the owner's OK, then bump `^2.30.0` in the Worker and the app.
+
 ## [2.29.0] - 2026-11-28
 
 ### Added (AGB-1187 and AGB-1188, epic AGB-1184 learner notes UX release 2, story C1 of the technical analysis `docs/ta/bahuvani-progress-service/AGB-1187-1188-notes-categories-saved-ideas-v1.md`; strictly additive: nothing is removed, renamed or narrowed and no `required` list changes, so every 2.20.0 to 2.28.0 example and event still validates and no earlier example file is edited)

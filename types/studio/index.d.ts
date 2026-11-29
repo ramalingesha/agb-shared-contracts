@@ -950,6 +950,10 @@ export interface StudioLessonView {
       section: string;
       state: 'out-of-date' | 'missing';
       reason?: string;
+      /**
+       * 2.30.0 (AGB-1195): true while an Update of this section is running or its new text waits in the draft. Absent means not updating (older Workers never send it).
+       */
+      updating?: boolean;
     }[];
     /**
      * Reserved for 2.17.0.
