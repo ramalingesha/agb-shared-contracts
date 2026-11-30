@@ -12,8 +12,8 @@
 
     "StyleId": {
       "type": "string",
-      "enum": ["simple", "favorite-teacher", "professional", "friend"],
-      "description": "A derived text Explanation. Redefined per AGB-649 — four voice/register options (Simple, Favorite Teacher, Professional/Domain Expert, Friend), documented in gnanora-content's README. Applies to master content only (G4 Part 3)."
+      "enum": ["simple", "favorite-teacher", "professional", "friend", "textbook"],
+      "description": "A derived text Explanation. Redefined per AGB-649 — four voice/register options (Simple, Favorite Teacher, Professional/Domain Expert, Friend), documented in gnanora-content's README. Applies to master content only (G4 Part 3). 2.32.0 (AGB-1196): `textbook` is the book's own wording, read as it is (a college template's style); no other template makes it."
     },
 
     "ExplanationForm": {
@@ -275,6 +275,15 @@
         "variant": {
           "allOf": [{ "$ref": "#/definitions/CalloutVariant" }],
           "description": "`callout` blocks only."
+        },
+        "part": {
+          "type": "string",
+          "enum": ["why", "explain", "example", "check", "try", "exam", "work", "idea"],
+          "description": "2.32.0 (AGB-1196). College lessons only: which of the six parts of a concept the block belongs to. Why it matters (`why`), Explain (`explain`), Real example (`example`), Check (`check`), Try (`try`), and the three cards of Use it: `exam` (the long-answer outline), `work` (At work), `idea` (For your own idea). A concept is one teaching section; the parts of a section follow each other in this order. Absent in every other lesson."
+        },
+        "added": {
+          "type": "boolean",
+          "description": "2.32.0 (AGB-1196). True when the block is not from the textbook (a real example, a work or venture angle) and the teacher approved it as an addition; the app shows \"Added to explain. Not from the textbook.\". Absent means it is from the book."
         },
         "answer": {
           "type": "string",

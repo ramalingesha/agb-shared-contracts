@@ -58,7 +58,7 @@ export type StageId =
  */
 export type StoreKey = string;
 export type ReviewState = 'draft' | 'in-review' | 'changes-requested' | 'approved' | 'locked';
-export type NarrationStyle = 'simple' | 'favorite-teacher' | 'professional' | 'friend';
+export type NarrationStyle = 'simple' | 'favorite-teacher' | 'professional' | 'friend' | 'textbook';
 /**
  * Describes a media store. The interface every store implements: put(key, bytes), get(key), exists(key), url(key). Keys are StoreKeys. Only local-disk exists now.
  */
@@ -1330,7 +1330,7 @@ export interface StudioTemplateGenerate {
 export interface GenerateItem {
   id: StudioId;
   label?: string;
-  family: 'style' | 'study-jam' | 'bank' | 'activities' | 'glossary' | 'objects' | 'lab' | 'practice';
+  family: 'style' | 'study-jam' | 'bank' | 'activities' | 'glossary' | 'objects' | 'lab' | 'practice' | 'unit';
   /**
    * Gate 2 asks for this item when true.
    */

@@ -239,6 +239,8 @@ send them (a service on 2.21 rejects the new kind and fields with `EVENT_INVALID
 
 2.23.0 (all additive, AGB-1148, learner notes Phase A): `quoteOffset` and the server-set `redacted` on the `note` event detail, `audience` and `guardianVisible` on `Note`, `NoteSearchRequest` (POST) and `NoteSearchResponse`, `NoteVersionsResponse`, `LearnerRelation` and `LearnerStatusResponse`, `SelfExportResponse` (deleted notes as `{ id, deletedAt }`), `derivedPending` on `ExportResponse` and `ready` on the map, topic, home, my-learning and reviews answers, the own-consent and step-up types, `Note.quoteOffset`, a paged notes list (`cursor`, `NoteListQuery`), `notes` and `noteReplies` on the guardian export, `LearnerEraseRequest`, `redacted` on corrections, the per-event codes `EVENT_KIND_NOT_ALLOWED`, `LINK_ERASED` and `SCHEMA_UNSUPPORTED`, and the step-up codes `STEP_UP_REQUIRED`, `STEP_UP_CODE_INVALID`, `STEP_UP_LOCKED` and `STEP_UP_SEND_LIMITED`. No sharing types (Phase B). Deployment order: publish contracts, progress service, user-management, app. Details: `CHANGELOG.md`.
 
+2.32.0 (additive, AGB-1196): audience preset `college-and-adult`, style `textbook`, optional `part` and `added` on a content block, template item family `unit` (college lessons).
+
 2.31.0 (additive, AGB-1203): optional `message`, `position`, `ahead`, `etaMinutes`, `load`, `limit` and `lowDisk` on a stage `wait`, and `tokens` and `tokensFresh` on a stage `actual` (why work waits, its place in line, and one token figure).
 
 2.30.0 (additive, AGB-1195): optional `updating` (boolean) on each `marks` entry of a `lesson-view` card (true while an Update of that section runs or waits in the draft; absent for an older Worker). No republished example is edited.
