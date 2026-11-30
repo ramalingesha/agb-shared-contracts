@@ -792,6 +792,22 @@ test('audience-presets: a closed list with a short brief each, Standard first an
   for (const id of job.audience.presets) assert.ok(ids.includes(id), `example uses unknown preset ${id}`);
 });
 
+test('AGB-1196 (2.32.0): the college-and-adult audience preset, the textbook narration style and the unit item family are in, and the earlier values are untouched', () => {
+  const data = readJson(path.join(SCHEMA_DIR, 'audience-presets.json'));
+  const college = data.presets.find((p) => p.id === 'college-and-adult');
+  assert.ok(college, 'the preset exists');
+  assert.ok(college.brief.length > 0 && college.brief.length <= 200);
+  assert.doesNotMatch(college.brief, /\bchild|\bkids?\b|\bages?\b/i, 'no age band or child wording');
+  assert.equal(college.constraints.readingLevel, 'adult');
+  for (const id of ['standard', 'ages-6-10', 'ages-11-14', 'new-learners', 'exam-revision', 'for-parents', 'advanced-learners']) assert.ok(data.presets.some((p) => p.id === id), id);
+  const common = readJson(path.join(SCHEMA_DIR, 'common.schema.json'));
+  assert.deepEqual(common.definitions.NarrationStyle.enum, ['simple', 'favorite-teacher', 'professional', 'friend', 'textbook']);
+  const gen = readJson(path.join(SCHEMA_DIR, 'template-generate.schema.json'));
+  const fam = gen.definitions.GenerateItem.properties.family.enum;
+  assert.ok(fam.includes('unit'));
+  for (const f of ['style', 'study-jam', 'bank', 'activities', 'glossary', 'objects', 'lab', 'practice']) assert.ok(fam.includes(f), f);
+});
+
 test('studio-errors: unique sorted codes, internal flag is true or absent (2.13.0)', () => {
   const list = readJson(path.join(SCHEMA_DIR, 'studio-errors.json')).codes;
   const codes = list.map((c) => c.code);

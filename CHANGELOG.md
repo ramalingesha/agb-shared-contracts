@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.32.0] - 2026-11-30
+
+### Added (AGB-1196, epic AGB-1173 Studio Pack v1; strictly additive: enum values and optional properties only, nothing removed, renamed or narrowed, no `required` list changes)
+
+- Audience preset **`college-and-adult`** in `audience-presets.json`: no age band, adult reading level, no child wording. (Parents reach a college student's lesson only through the student's own invitation; that is the app's rule, not a preset.)
+- Style **`textbook`** (the book's own wording, read as it is) in `StyleId` (`knowledge-api.schema.json`) and `NarrationStyle` (`common.schema.json`). Only a college template makes it.
+- Content `Block`: optional **`part`** (`why`, `explain`, `example`, `check`, `try`, `exam`, `work`, `idea`: the six parts of a college concept, the three cards of Use it being `exam`, `work`, `idea`) and optional **`added`** (true when the block is not from the textbook and the teacher approved it as an addition). Absent in every other lesson.
+- Template generate item `family`: **`unit`** (the per-unit revision sheet and the answers at 1, 2, 3 and 5 marks).
+- **Not published and not tagged**: publish by hand with the owner's OK, then bump `^2.32.0` in the app, Worker, Runner and gnanora-content.
+
 ## [2.31.0] - 2026-11-29
 
 ### Added (AGB-1203, epic AGB-1173 Studio Pack v1; strictly additive: optional properties only, nothing removed, renamed or narrowed, no `required` list changes)

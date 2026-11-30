@@ -80,6 +80,18 @@
         "examples": "beyond-the-book",
         "depth": "deep"
       }
+    },
+    {
+      "id": "college-and-adult",
+      "brief": "Write for a college student or an adult learner: precise terms, reasons and links between ideas, plain adult language.",
+      "constraints": {
+        "readingLevel": "adult",
+        "sentenceMaxWords": 26,
+        "vocabulary": "subject",
+        "tone": "respectful",
+        "examples": "work-and-campus",
+        "depth": "standard"
+      }
     }
   ]
 }

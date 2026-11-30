@@ -58,6 +58,14 @@ export interface Block {
    */
   variant?: CalloutVariant;
   /**
+   * 2.32.0 (AGB-1196). College lessons only: which of the six parts of a concept the block belongs to. Why it matters (`why`), Explain (`explain`), Real example (`example`), Check (`check`), Try (`try`), and the three cards of Use it: `exam` (the long-answer outline), `work` (At work), `idea` (For your own idea). A concept is one teaching section; the parts of a section follow each other in this order. Absent in every other lesson.
+   */
+  part?: 'why' | 'explain' | 'example' | 'check' | 'try' | 'exam' | 'work' | 'idea';
+  /**
+   * 2.32.0 (AGB-1196). True when the block is not from the textbook (a real example, a work or venture angle) and the teacher approved it as an addition; the app shows "Added to explain. Not from the textbook.". Absent means it is from the book.
+   */
+  added?: boolean;
+  /**
    * `qa` blocks only: the answer, shown when the learner asks for it. For `answerKind: guidance`, how to approach it rather than one right answer.
    */
   answer?: string;

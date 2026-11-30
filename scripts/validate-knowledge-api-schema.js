@@ -270,6 +270,26 @@ function validateGeneratedTypesExist(typesDir) {
   }
 }
 
+/** 2.32.0 (AGB-1196): the college block fields and the textbook style. Additive: a block without them is still valid. */
+function validateCollege232(schema) {
+  const ajv = new Ajv({ strict: false, logger: false, allErrors: true });
+  ajv.addSchema(schema, 'knowledge-api');
+  const block = (b) => ajv.validate('knowledge-api#/definitions/Block', b);
+  const style = (v) => ajv.validate('knowledge-api#/definitions/StyleId', v);
+  const example = loadJSON(path.join(__dirname, '..', 'examples', 'knowledge-api', 'block-college-part.json'));
+  if (block(example)) logSuccess('2.32.0 example accepted: block-college-part.json');
+  else logError(`2.32.0 example block-college-part.json rejected: ${ajv.errorsText(ajv.errors)}`);
+  for (const part of ['why', 'explain', 'example', 'check', 'try', 'exam', 'work', 'idea']) {
+    if (!block({ id: 'b1', type: 'paragraph', text: 'x', part })) logError(`2.32.0: part ${part} rejected`);
+  }
+  if (block({ id: 'b1', type: 'paragraph', text: 'x' })) logSuccess('2.32.0: a block without part and added is still valid');
+  else logError('2.32.0: a plain block was rejected');
+  if (block({ id: 'b1', type: 'paragraph', text: 'x', part: 'use' })) logError('2.32.0: an unknown part was accepted');
+  if (block({ id: 'b1', type: 'paragraph', text: 'x', added: 'yes' })) logError('2.32.0: added must be a boolean');
+  if (style('textbook') && ['simple', 'favorite-teacher', 'professional', 'friend'].every(style) && !style('textbooks')) logSuccess('2.32.0: style textbook added; the four earlier styles unchanged');
+  else logError('2.32.0: StyleId is wrong');
+}
+
 function validateKnowledgeApiSchema() {
   const schemaPath = path.join(__dirname, '..', 'knowledge-api.schema.json');
   const packageJsonPath = path.join(__dirname, '..', 'package.json');
@@ -294,6 +314,7 @@ function validateKnowledgeApiSchema() {
   validateSamples(schema, loadJSON(path.join(__dirname, 'contract-samples.json')));
   validateStudyJamIsLanguageNeutral(schema);
   validateExamples222(schema);
+  validateCollege232(schema);
   validatePackageFilesAllowlist(packageJson);
   validateGeneratedTypesExist(typesPath);
 

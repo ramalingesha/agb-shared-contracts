@@ -57,7 +57,8 @@
             "glossary",
             "objects",
             "lab",
-            "practice"
+            "practice",
+            "unit"
           ]
         },
         "required": {
