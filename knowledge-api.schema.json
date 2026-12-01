@@ -2174,6 +2174,113 @@
       }
     },
 
+    "ExamPrep": {
+      "type": "object",
+      "required": ["knowledgeId", "language", "revisionSheet", "markAnswers"],
+      "additionalProperties": false,
+      "description": "2.33.0 (AGB-1206). A college lesson's exam preparation for one language: the unit's revision sheet and one topic answered at 1, 2, 3 and 5 marks. Published as its own file next to the lesson (`knowledge/{knowledgeId}/{language}/exam-prep.json`) and served by content-access like any other file of the lesson; only the entries the teacher approved are in it. A lesson with no unit material has no such file (and the app shows nothing for it). Not part of `ExplanationContent`: it is never inside a style file.",
+      "properties": {
+        "knowledgeId": { "type": "string", "description": "The lesson's id." },
+        "language": { "$ref": "#/definitions/LanguageCode" },
+        "revisionSheet": { "$ref": "#/definitions/ExamPrepRevisionSheet" },
+        "markAnswers": { "$ref": "#/definitions/ExamPrepMarkAnswers" }
+      }
+    },
+
+    "ExamPrepRevisionSheet": {
+      "type": "object",
+      "required": ["terms", "tables", "points"],
+      "additionalProperties": false,
+      "description": "The unit's terms with the book's definitions, its tables and the points to remember. Any list may be empty (a unit without tables has none).",
+      "properties": {
+        "terms": { "type": "array", "items": { "$ref": "#/definitions/ExamPrepTerm" } },
+        "tables": { "type": "array", "items": { "$ref": "#/definitions/ExamPrepTable" } },
+        "points": { "type": "array", "items": { "$ref": "#/definitions/ExamPrepPoint" } }
+      }
+    },
+
+    "ExamPrepTerm": {
+      "type": "object",
+      "required": ["id", "term", "definition"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^rs-t[0-9]+$", "description": "`rs-t1`, `rs-t2`, ... in sheet order." },
+        "term": { "type": "string", "minLength": 1 },
+        "definition": { "type": "string", "minLength": 1, "description": "The book's definition (or the master's defining sentence)." },
+        "pages": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 },
+          "description": "The scan pages of the book item the definition comes from, when known. Absent when unknown."
+        }
+      }
+    },
+
+    "ExamPrepTable": {
+      "type": "object",
+      "required": ["id", "blockId"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^rs-tb[0-9]+$", "description": "`rs-tb1`, ... in sheet order." },
+        "blockId": { "type": "string", "description": "The `table` block of the lesson the Reader shows." }
+      }
+    },
+
+    "ExamPrepPoint": {
+      "type": "object",
+      "required": ["id", "sectionId", "text", "blockId"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^rs-p[0-9]+$", "description": "`rs-p1`, ... in sheet order." },
+        "sectionId": { "type": "string", "description": "The concept (teaching section) the point belongs to." },
+        "text": { "type": "string", "minLength": 1 },
+        "blockId": { "type": "string", "description": "The block of the lesson the point comes from." }
+      }
+    },
+
+    "ExamPrepMarkAnswers": {
+      "type": "object",
+      "required": ["topic", "question", "answers"],
+      "additionalProperties": false,
+      "description": "One topic of the unit, asked once and answered at 1, 2, 3 and 5 marks.",
+      "properties": {
+        "topic": { "type": "string" },
+        "question": { "type": "string" },
+        "answers": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Ordered 1, 2, 3, 5 marks, and only the answers that are published.",
+          "items": { "$ref": "#/definitions/ExamPrepAnswer" }
+        }
+      }
+    },
+
+    "ExamPrepAnswer": {
+      "type": "object",
+      "required": ["id", "marks", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^ma-(1|2|3|5)$", "description": "`ma-<marks>`." },
+        "marks": { "type": "integer", "enum": [1, 2, 3, 5] },
+        "text": { "type": "string", "minLength": 1 },
+        "outline": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ExamPrepOutlineStep" },
+          "description": "The marking outline: its steps' marks add up to `marks`. Absent when the answer has none."
+        },
+        "added": { "type": "boolean", "enum": [true], "description": "Present only when true: the answer is not from the textbook and the teacher approved it as an addition." }
+      }
+    },
+
+    "ExamPrepOutlineStep": {
+      "type": "object",
+      "required": ["step", "marks"],
+      "additionalProperties": false,
+      "properties": {
+        "step": { "type": "string", "minLength": 1 },
+        "marks": { "type": "integer", "minimum": 1 }
+      }
+    },
+
     "BuddyBank": {
       "type": "object",
       "required": ["knowledgeId", "language", "terms", "questions"],

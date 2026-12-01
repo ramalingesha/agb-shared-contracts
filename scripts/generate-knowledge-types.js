@@ -110,6 +110,8 @@ const GROUPS = {
     'StudyJamChallenge',
     'StudyJamSection',
   ],
+  // AGB-1206 (2.33.0): the published exam-prep.json of a college lesson.
+  'exam-prep': ['ExamPrep', 'ExamPrepRevisionSheet', 'ExamPrepTerm', 'ExamPrepTable', 'ExamPrepPoint', 'ExamPrepMarkAnswers', 'ExamPrepAnswer', 'ExamPrepOutlineStep'],
   narration: ['Narration', 'NarrationPart'],
   // AGB-672: the Curious Buddy's prepared content, served only by the Buddy service.
   buddy: ['BuddyBank', 'BuddyTerm', 'BuddyQuestion'],

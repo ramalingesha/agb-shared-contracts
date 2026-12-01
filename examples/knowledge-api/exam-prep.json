@@ -1,0 +1,21 @@
+{
+  "knowledgeId": "bca-computer-networks-unit-1",
+  "language": "en",
+  "revisionSheet": {
+    "terms": [
+      { "id": "rs-t1", "term": "Protocol", "definition": "A set of rules that two devices follow to talk to each other.", "pages": [12, 13] },
+      { "id": "rs-t2", "term": "Bandwidth", "definition": "The most data a link can carry in one second." }
+    ],
+    "tables": [ { "id": "rs-tb1", "blockId": "s1-t1" } ],
+    "points": [ { "id": "rs-p1", "sectionId": "s1", "text": "Every layer talks only to the layer above and below it.", "blockId": "s1-kl1" } ]
+  },
+  "markAnswers": {
+    "topic": "Layered network models",
+    "question": "Explain why networks are built in layers.",
+    "answers": [
+      { "id": "ma-1", "marks": 1, "text": "Layers split a big job into small parts." },
+      { "id": "ma-2", "marks": 2, "text": "Each layer does one job and hides its details from the others.", "outline": [ { "step": "One job per layer", "marks": 1 }, { "step": "Details hidden", "marks": 1 } ] },
+      { "id": "ma-5", "marks": 5, "text": "A long answer.", "outline": [ { "step": "Definition", "marks": 1 }, { "step": "Reason", "marks": 2 }, { "step": "Example", "marks": 2 } ], "added": true }
+    ]
+  }
+}

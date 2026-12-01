@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.33.0] - 2026-12-01
+
+### Added (AGB-1206, epic AGB-1173 Studio Pack v1; strictly additive: new definitions only, nothing removed, renamed or narrowed, no existing `required` list changes)
+
+- **`ExamPrep`** (with `ExamPrepRevisionSheet`, `ExamPrepTerm`, `ExamPrepTable`, `ExamPrepPoint`, `ExamPrepMarkAnswers`, `ExamPrepAnswer`, `ExamPrepOutlineStep`) in `knowledge-api.schema.json`, types in `types/knowledge-api/exam-prep.d.ts`, example `examples/knowledge-api/exam-prep.json`: the published exam preparation of a college lesson for one language. A revision sheet (`terms` with the book's definition and the scan `pages` when known, `tables` pointing at a table block of the lesson, `points` with their `sectionId` and `blockId`) and one topic answered at 1, 2, 3 and 5 marks (`answers` ordered by marks, only those published, each with an optional marking `outline` and `added: true` when it is not from the textbook).
+- Where it lives: its own file, `knowledge/{knowledgeId}/{language}/exam-prep.json`, served by content-access like any other file of the lesson (listed in the lesson's signed links only when it exists). It is never inside a style file, and a lesson with no unit material has none.
+- **Not published and not tagged**: publish by hand with the owner's OK, then bump `^2.33.0` in the app, Worker, Runner, content-access and gnanora-content.
+
 ## [2.32.0] - 2026-11-30
 
 ### Added (AGB-1196, epic AGB-1173 Studio Pack v1; strictly additive: enum values and optional properties only, nothing removed, renamed or narrowed, no `required` list changes)

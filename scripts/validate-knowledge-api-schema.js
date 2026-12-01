@@ -290,6 +290,39 @@ function validateCollege232(schema) {
   else logError('2.32.0: StyleId is wrong');
 }
 
+/** 2.33.0 (AGB-1206): the published `exam-prep.json` sidecar of a college lesson. Additive: a new definition, nothing else changes. */
+function validateExamPrep233(schema) {
+  const ajv = new Ajv({ strict: false, logger: false, allErrors: true });
+  ajv.addSchema(schema, 'knowledge-api');
+  const ok = (d) => ajv.validate('knowledge-api#/definitions/ExamPrep', d);
+  const example = loadJSON(path.join(__dirname, '..', 'examples', 'knowledge-api', 'exam-prep.json'));
+  if (ok(example)) logSuccess('2.33.0 example accepted: exam-prep.json');
+  else logError(`2.33.0 example exam-prep.json rejected: ${ajv.errorsText(ajv.errors)}`);
+  const base = () => JSON.parse(JSON.stringify(example));
+  const mutate = (label, fn) => {
+    const d = base();
+    fn(d);
+    if (ok(d)) logError(`2.33.0: ${label} was accepted`);
+    else logSuccess(`2.33.0: rejects ${label}`);
+  };
+  mutate('an unknown top-level key', (d) => { d.extra = 1; });
+  mutate('a missing revisionSheet', (d) => { delete d.revisionSheet; });
+  mutate('a missing markAnswers', (d) => { delete d.markAnswers; });
+  mutate('an unknown language', (d) => { d.language = 'xx'; });
+  mutate('a 4-mark answer', (d) => { d.markAnswers.answers[0] = { id: 'ma-4', marks: 4, text: 'x' }; });
+  mutate('an answer id that is not ma-<marks>', (d) => { d.markAnswers.answers[0].id = 'answer-1'; });
+  mutate('an empty answers list', (d) => { d.markAnswers.answers = []; });
+  mutate('a term with no definition', (d) => { delete d.revisionSheet.terms[0].definition; });
+  mutate('a page number of 0', (d) => { d.revisionSheet.terms[0].pages = [0]; });
+  mutate('added: false (present only when true)', (d) => { d.markAnswers.answers[2].added = false; });
+  mutate('a table with no blockId', (d) => { delete d.revisionSheet.tables[0].blockId; });
+  mutate('a point with no sectionId', (d) => { delete d.revisionSheet.points[0].sectionId; });
+  mutate('an outline step with 0 marks', (d) => { d.markAnswers.answers[1].outline[0].marks = 0; });
+  const minimal = { knowledgeId: 'k', language: 'kn', revisionSheet: { terms: [], tables: [], points: [] }, markAnswers: { topic: 't', question: 'q', answers: [{ id: 'ma-3', marks: 3, text: 'x' }] } };
+  if (ok(minimal)) logSuccess('2.33.0: a sheet with no terms and a single 3-mark answer is valid (answers ordered 1,2,3,5 and only those present)');
+  else logError(`2.33.0: a minimal exam-prep was rejected: ${ajv.errorsText(ajv.errors)}`);
+}
+
 function validateKnowledgeApiSchema() {
   const schemaPath = path.join(__dirname, '..', 'knowledge-api.schema.json');
   const packageJsonPath = path.join(__dirname, '..', 'package.json');
@@ -315,6 +348,7 @@ function validateKnowledgeApiSchema() {
   validateStudyJamIsLanguageNeutral(schema);
   validateExamples222(schema);
   validateCollege232(schema);
+  validateExamPrep233(schema);
   validatePackageFilesAllowlist(packageJson);
   validateGeneratedTypesExist(typesPath);
 
