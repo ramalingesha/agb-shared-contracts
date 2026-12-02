@@ -145,7 +145,8 @@
             "type": "string",
             "enum": [
               "fail",
-              "warn"
+              "warn",
+              "question"
             ]
           }
         }
@@ -173,7 +174,8 @@
             "type": "string",
             "enum": [
               "fail",
-              "warn"
+              "warn",
+              "question"
             ]
           }
         }
@@ -199,6 +201,75 @@
         "gaps": {
           "type": "integer",
           "minimum": 0
+        },
+        "openQuestions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "line": {
+          "type": "string",
+          "description": "One plain sentence about a stage that has open questions, for any screen or CLI."
+        }
+      }
+    },
+    "openQuestions": {
+      "type": "array",
+      "description": "AGB-1210: findings only the teacher can settle (a Glossary term the book gives no meaning for). They never stop the stage: the stage continues and the teacher answers later. College lessons only.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "message",
+          "severity"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "question"
+            ]
+          },
+          "proposal": {
+            "type": "string",
+            "description": "The book's own wording for the term, offered to the teacher, never applied."
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*[lr]?$"
+            }
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "family",
+              "key"
+            ],
+            "properties": {
+              "family": {
+                "type": "string",
+                "minLength": 1
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "term": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     }

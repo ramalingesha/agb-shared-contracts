@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.34.0] - 2026-12-02
+
+### Added (AGB-1210, epic AGB-1173 Studio Pack v1; strictly additive: an optional property, optional summary fields and one enum value; nothing removed, renamed or narrowed, no `required` list changes)
+
+- `studio/coverage-report.schema.json`: optional **`openQuestions`** (findings only the teacher can settle, such as a Glossary term the book gives no meaning for; each `{ id, message, severity: "question", target: { family, key, term? }, proposal?, pages? }`), optional `summary.openQuestions` (count) and `summary.line` (one plain sentence), and severity **`question`** in `warnings[]` and `failures[]`. A stage with only open questions passes; they never stop it. College lessons only.
+- Example `examples/studio/coverage-report-open-questions.json`: a real report of the content engine at level 14.
+- Why: the engine began writing `openQuestions` into coverage.json (gnanora-content #100) while the schema was closed, so the Worker read the whole report as invalid and the master gate said it was "missing". The Worker also accepts the field now without waiting for this release (gnanora-studio, `withoutOpenQuestions`); that stripping can be removed after the Worker moves to `^2.34.0`.
+- **Not published and not tagged**: publish by hand with the owner's OK, then bump `^2.34.0` in the Worker, Runner, app and gnanora-content.
+
 ## [2.33.0] - 2026-12-01
 
 ### Added (AGB-1206, epic AGB-1173 Studio Pack v1; strictly additive: new definitions only, nothing removed, renamed or narrowed, no existing `required` list changes)
