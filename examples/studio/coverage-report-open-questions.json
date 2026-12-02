@@ -1,0 +1,232 @@
+{
+  "job": "scan-fixture",
+  "stage": "master",
+  "items": [
+    {
+      "id": "T-01",
+      "kind": "T",
+      "text": "seed",
+      "pages": [
+        "1"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "s1-p1",
+          "section": "s1"
+        }
+      ]
+    },
+    {
+      "id": "D-01",
+      "kind": "D",
+      "text": "A seed is a tiny plant asleep in a coat.",
+      "pages": [
+        "1"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "s1-p1",
+          "section": "s1"
+        }
+      ]
+    },
+    {
+      "id": "F-01",
+      "kind": "F",
+      "text": "When a seed gets water, it wakes up and begins to grow.",
+      "pages": [
+        "1"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "s1-p2",
+          "section": "s1"
+        }
+      ]
+    },
+    {
+      "id": "F-02",
+      "kind": "F",
+      "text": "Warmth also helps the seed to grow.",
+      "pages": [
+        "1"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "s1-p3",
+          "section": "s1"
+        }
+      ]
+    },
+    {
+      "id": "T-02",
+      "kind": "T",
+      "text": "root",
+      "pages": [
+        "2l"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "s2-p1",
+          "section": "s2"
+        }
+      ]
+    },
+    {
+      "id": "D-02",
+      "kind": "D",
+      "text": "A root is the part of a plant that grows into the soil and drinks water.",
+      "pages": [
+        "2l"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "s2-p1",
+          "section": "s2"
+        }
+      ]
+    },
+    {
+      "id": "F-03",
+      "kind": "F",
+      "text": "Roots also hold the plant in place.",
+      "pages": [
+        "2l"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "s2-p2",
+          "section": "s2"
+        }
+      ]
+    },
+    {
+      "id": "P-01",
+      "kind": "P",
+      "text": "Figure 1: A bean plant and its roots",
+      "pages": [
+        "2l"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "s2-img1",
+          "section": "s2"
+        }
+      ]
+    },
+    {
+      "id": "Q-01",
+      "kind": "Q",
+      "text": "Which part of the seed comes out first?",
+      "pages": [
+        "2r"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "x-q-01",
+          "section": "exercises"
+        }
+      ]
+    },
+    {
+      "id": "Q-02",
+      "kind": "Q",
+      "text": "Why does a plant need roots?",
+      "pages": [
+        "2r"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "x-q-02",
+          "section": "exercises"
+        }
+      ]
+    },
+    {
+      "id": "Q-03",
+      "kind": "Q",
+      "text": "What happens if a seed gets no water?",
+      "pages": [
+        "2r"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "x-q-03",
+          "section": "exercises"
+        }
+      ]
+    },
+    {
+      "id": "Q-04",
+      "kind": "Q",
+      "text": "Can a plant grow without sunlight for a few days?",
+      "pages": [
+        "3"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "x-q-04",
+          "section": "exercises"
+        }
+      ]
+    },
+    {
+      "id": "A-01",
+      "kind": "A",
+      "text": "Wet a cotton ball, place a bean on it and watch it for five days.",
+      "pages": [
+        "3"
+      ],
+      "covered": true,
+      "blocks": [
+        {
+          "id": "s1-p4",
+          "section": "s1"
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "failures": [],
+  "summary": {
+    "items": 13,
+    "covered": 13,
+    "gaps": 0,
+    "openQuestions": 2,
+    "line": "Nothing stops this stage: 2 open questions can be answered any time."
+  },
+  "openQuestions": [
+    {
+      "id": "readiness-term",
+      "message": "[ask the owner] The glossary term \"Training-Phase Attacks\" (T-04) has no meaning: no block of the master explains it. The book gives no wording to use: ask the owner for the meaning.",
+      "severity": "question",
+      "target": {
+        "family": "glossary",
+        "key": "T-04",
+        "term": "Training-Phase Attacks"
+      }
+    },
+    {
+      "id": "readiness-term",
+      "message": "[ask the owner] The glossary term \"Inference-Phase Attacks\" (T-06) has no meaning: no block of the master explains it. Use the book's own wording (F-18) and add a Book note for any fix. Proposed wording: \"Attacks made after training.\"",
+      "severity": "question",
+      "target": {
+        "family": "glossary",
+        "key": "T-06",
+        "term": "Inference-Phase Attacks"
+      }
+    }
+  ]
+}

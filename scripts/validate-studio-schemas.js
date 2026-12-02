@@ -127,6 +127,22 @@ test('inventory: item ids, kinds and page references (2.9.0)', () => {
   expectInvalid('inventory', status, 'enum', '/pages/0/status');
 });
 
+test('coverage-report with open questions (2.34.0, AGB-1210): the report the engine writes validates; a malformed question does not', () => {
+  const oq = readJson(path.join(EXAMPLE_DIR, 'coverage-report-open-questions.json'));
+  assert.equal(oq.openQuestions.length, 2);
+  expectValid('coverage-report', oq);
+  const kind = JSON.parse(JSON.stringify(oq)); kind.openQuestions[0].severity = 'fail';
+  expectInvalid('coverage-report', kind, 'enum', '/openQuestions/0/severity');
+  const noTarget = JSON.parse(JSON.stringify(oq)); noTarget.openQuestions[0].target = { family: 'glossary' };
+  expectInvalid('coverage-report', noTarget, 'required', 'key');
+  const extra = JSON.parse(JSON.stringify(oq)); extra.openQuestions[0].other = 1;
+  expectInvalid('coverage-report', extra, 'additionalProperties', 'other');
+  const q = JSON.parse(JSON.stringify(oq)); q.warnings = [{ id: 'x', message: 'm', severity: 'question' }];
+  expectValid('coverage-report', q);
+  const top = JSON.parse(JSON.stringify(oq)); top.unknown = 1;
+  expectInvalid('coverage-report', top, 'additionalProperties', 'unknown');
+});
+
 test('pages, coverage-report, gate-index and picture-requests: bad inputs fail (2.9.0)', () => {
   const pg = example('pages'); pg.pages[0].id = 'page-1';
   expectInvalid('pages', pg, 'pattern', '/pages/0/id');

@@ -401,18 +401,41 @@ export interface StudioCoverageReport {
   warnings?: {
     id: string;
     message: string;
-    severity?: 'fail' | 'warn';
+    severity?: 'fail' | 'warn' | 'question';
   }[];
   failures?: {
     id: string;
     message: string;
-    severity?: 'fail' | 'warn';
+    severity?: 'fail' | 'warn' | 'question';
   }[];
   summary: {
     items: number;
     covered: number;
     gaps: number;
+    openQuestions?: number;
+    /**
+     * One plain sentence about a stage that has open questions, for any screen or CLI.
+     */
+    line?: string;
   };
+  /**
+   * AGB-1210: findings only the teacher can settle (a Glossary term the book gives no meaning for). They never stop the stage: the stage continues and the teacher answers later. College lessons only.
+   */
+  openQuestions?: {
+    id: string;
+    message: string;
+    severity: 'question';
+    /**
+     * The book's own wording for the term, offered to the teacher, never applied.
+     */
+    proposal?: string;
+    pages?: string[];
+    target?: {
+      family: string;
+      key: string;
+      term?: string;
+    };
+  }[];
 }
 /**
  * The answer to POST /lessons/:lessonId/facets/:facet/discard (2.18.0). 200 either way: `discarded: false, noop: true` when there was no draft (a second Confirm).
