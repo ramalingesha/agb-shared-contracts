@@ -1390,8 +1390,11 @@
             "predict",
             "evidence",
             "why",
-            "connect"
-          ]
+            "connect",
+            "what",
+            "which"
+          ],
+          "description": "2.35.0 (AGB-1228): `what` and `which` added (the question tags a college lesson's Study Jam uses); an app that has no label for a kind shows the `why` label."
         },
         "who": {
           "$ref": "#/definitions/StudyJamSpeakerId"

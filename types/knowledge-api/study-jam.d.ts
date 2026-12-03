@@ -237,7 +237,10 @@ export type StudyJamNote =
 export interface StudyJamChoiceActivity {
   type: 'choice';
   id: StudyJamId;
-  kind: 'predict' | 'evidence' | 'why' | 'connect';
+  /**
+   * 2.35.0 (AGB-1228): `what` and `which` added (the question tags a college lesson's Study Jam uses); an app that has no label for a kind shows the `why` label.
+   */
+  kind: 'predict' | 'evidence' | 'why' | 'connect' | 'what' | 'which';
   who: StudyJamSpeakerId;
   ask: string;
   options: StudyJamOptions;

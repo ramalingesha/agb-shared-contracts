@@ -7,9 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.35.0] - 2026-12-03
 
-### Added (AGB-1228, epic AGB-1173 Studio Pack v1; strictly additive: one enum value; nothing removed, renamed or narrowed, no `required` list changes)
+### Added (AGB-1228, epic AGB-1173 Studio Pack v1; strictly additive: enum values only; nothing removed, renamed or narrowed, no `required` list changes)
 
 - `knowledge-api.schema.json`: `StudyJam.chapter.audience` is now an enum `["professional", "adult"]` (it was the constant `professional`). `adult` is the Study Jam of a college or adult lesson (content engine level 16, AGB-1216): no grade; challenge demands apply, explain, predict, interpret, analyse, evidence, assumptions, compare; hint and idea support. Nothing else in the schema is keyed on the audience, so the sections and challenges need no other change.
+- `StudyJamChoiceActivity.kind` also accepts `what` and `which` (it was `predict`, `evidence`, `why`, `connect`): the real college Study Jam tags 12 of its choice questions this way, and the audience was only the first of two reasons the file was refused. The app shows the `why` label for a kind it has no label for (`ActivityView`), so nothing breaks.
 - Example `examples/knowledge-api/explanation-content-studyjam-adult.json`: the real chapter header, speakers and first section of a college lesson's Study Jam, as an `ExplanationContent`.
 - Why: the Studio publish of a college lesson refused its Study Jam file with `facet_file_invalid` (`/studyJam/chapter/audience`: "does not match professional").
 - **Not published and not tagged**: publish by hand with the owner's OK, then bump `^2.35.0` in the Worker, Runner, app and gnanora-content.

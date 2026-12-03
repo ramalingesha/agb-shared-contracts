@@ -342,6 +342,17 @@ function validateStudyJamAdult235(schema) {
   else logError('2.35.0: audience professional was rejected');
   if (ok(withAudience(undefined))) logSuccess('2.35.0: a chapter with no audience is still valid');
   else logError('2.35.0: a chapter with no audience was rejected');
+  // the choice activities of a college Study Jam are tagged what / which as well as predict, evidence, why, connect
+  const choice = (d) => d.studyJam.sections.flatMap((x) => x.exchanges).map((x) => x.act).find((a) => a && a.type === 'choice');
+  for (const kind of ['predict', 'evidence', 'why', 'connect', 'what', 'which']) {
+    const d = withAudience('adult');
+    choice(d).kind = kind;
+    if (!ok(d)) logError(`2.35.0: choice kind ${kind} was rejected: ${ajv.errorsText(ajv.errors)}`);
+  }
+  const badKind = withAudience('adult');
+  choice(badKind).kind = 'who';
+  if (ok(badKind)) logError('2.35.0: an unknown choice kind was accepted');
+  else logSuccess('2.35.0: choice kinds what and which accepted; an unknown kind is rejected');
   for (const bad of ['child', 'Adult', '']) {
     if (ok(withAudience(bad))) logError(`2.35.0: audience ${JSON.stringify(bad)} was accepted`);
     else logSuccess(`2.35.0: rejects audience ${JSON.stringify(bad)}`);
