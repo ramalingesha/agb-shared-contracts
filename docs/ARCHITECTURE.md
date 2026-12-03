@@ -139,4 +139,4 @@ Parent repo `ramalingesha/ai_gnan_bandar`: Confluence-derived design in `docs/`,
 Friend leading to Study Jam), D67 (align the schema version with the package version), D61 (two content
 modes: pre-generated library and Studio), and section 5 (Content Studio, epic AGB-888).
 
-Last verified against main d5446fa on 2026-11-26
+Last verified against main 11a393e on 2026-12-03
