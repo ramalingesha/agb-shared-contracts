@@ -1,0 +1,178 @@
+{
+  "knowledgeId": "adversarial-attacks-and-ai-security-challenges-chapter-5",
+  "explanationId": "overview",
+  "language": "en",
+  "status": "ready",
+  "style": "friend",
+  "version": 1,
+  "studyJam": {
+    "schema": 1,
+    "chapter": {
+      "id": "adversarial-attacks-and-ai-security-challenges-chapter-5",
+      "subject": "cybersecurity and ai",
+      "audience": "adult"
+    },
+    "nav": "tabs",
+    "speakers": [
+      {
+        "id": "tara",
+        "name": "Tara"
+      },
+      {
+        "id": "kavi",
+        "name": "Kavi"
+      }
+    ],
+    "sections": [
+      {
+        "id": "before",
+        "title": "Before you start",
+        "pictures": [],
+        "exchanges": [
+          {
+            "id": "before-x1",
+            "src": [
+              "b-chk1"
+            ],
+            "lines": [
+              {
+                "id": "before-x1-l1",
+                "speaker": "tara",
+                "text": "Warm-up first. How does an ordinary cyberattack get into a computer system? Give me one way."
+              },
+              {
+                "id": "before-x1-l2",
+                "speaker": "kavi",
+                "text": "Easy: someone guesses a password. Is that the only door?"
+              },
+              {
+                "id": "before-x1-l3",
+                "speaker": "tara",
+                "text": "No. A flaw in the software code is another, and a gap in the network is a third."
+              },
+              {
+                "id": "before-x1-l4",
+                "speaker": "kavi",
+                "text": "So in each case the attacker uses a mistake in the system itself. I will keep that in mind for later."
+              }
+            ],
+            "act": {
+              "type": "choice",
+              "id": "before-a1",
+              "kind": "why",
+              "who": "tara",
+              "ask": "Which one is a way a traditional cyberattack gets in?",
+              "options": [
+                {
+                  "text": "A flaw in software code, a weak password or a gap in a network.",
+                  "ok": true,
+                  "fb": "Yes. Traditional attacks get in through mistakes or weak points in the system, such as code flaws, weak passwords and network gaps.",
+                  "id": "o1"
+                },
+                {
+                  "text": "Showing the model many examples so it learns.",
+                  "fb": "That is how an AI model learns, not how an attack gets in. Traditional attacks use weak points such as code flaws, weak passwords or network gaps.",
+                  "id": "o2"
+                }
+              ],
+              "hint": "Think of a weak point in the system itself.",
+              "idea": "Traditional attacks get in through code flaws, weak passwords or network gaps.",
+              "explain": [
+                {
+                  "id": "before-a1-e1",
+                  "speaker": "kavi",
+                  "text": "All three are weak points in the system, and that is our baseline."
+                }
+              ]
+            },
+            "book": [
+              {
+                "id": "b-chk1",
+                "text": "Name one way a traditional cyberattack gets into a computer system. Typical answers: a flaw in software code, a weak password, or a gap in a network."
+              }
+            ]
+          },
+          {
+            "id": "before-x2",
+            "src": [
+              "b-chk2"
+            ],
+            "lines": [
+              {
+                "id": "before-x2-l1",
+                "speaker": "kavi",
+                "text": "Second question. How does an AI model learn to recognise faces or spam? I would have said someone writes rules for it."
+              },
+              {
+                "id": "before-x2-l2",
+                "speaker": "tara",
+                "text": "I thought that too, but no. It studies many examples of data and finds patterns."
+              },
+              {
+                "id": "before-x2-l3",
+                "speaker": "kavi",
+                "text": "And then it uses those patterns to predict on new inputs it has never seen."
+              },
+              {
+                "id": "before-x2-l4",
+                "speaker": "tara",
+                "text": "So it learns from data, not from rules written by hand. If the data or the input is tampered with, the model can be misled. That is where this chapter is going."
+              }
+            ],
+            "book": [
+              {
+                "id": "b-chk2",
+                "text": "In your own words, how does an AI model learn to recognise things such as faces or spam? It studies many examples of data and finds patterns, which it later uses to make predictions on new inputs."
+              }
+            ]
+          }
+        ],
+        "summary": [
+          "A traditional cyberattack gets in through a flaw in code, a weak password or a gap in a network.",
+          "An AI model learns by studying many examples, finding patterns, and using them to predict on new inputs."
+        ],
+        "challenges": [
+          {
+            "id": "before-c1",
+            "concept": {
+              "id": "Attack vector",
+              "text": "An attack vector is a route an attacker uses to get at a system."
+            },
+            "demand": "apply",
+            "steps": 2,
+            "answerKind": "correct",
+            "given": "A small shop uses a spam filter that learned from thousands of past emails. Separately, its office wifi still uses the router's default password.",
+            "ask": "Which of the two is a way a traditional cyberattack could get in?",
+            "options": [
+              {
+                "text": "The default wifi password, a weak password.",
+                "ok": true,
+                "fb": "Yes. A weak password is a classic way into a system.",
+                "id": "o1"
+              },
+              {
+                "text": "The fact that the spam filter learned from past emails.",
+                "fb": "Learning from examples is how AI models work, not a traditional way in. Weak passwords, code flaws and network gaps are.",
+                "id": "o2"
+              }
+            ],
+            "hint": "Which one is a weak point in the system, rather than how the model learns?",
+            "idea": "A weak password is a traditional way in; learning from data is how an AI model works.",
+            "explain": [
+              {
+                "id": "before-c1-e1",
+                "speaker": "tara",
+                "text": "The password is a weak point in the network."
+              },
+              {
+                "id": "before-c1-e2",
+                "speaker": "kavi",
+                "text": "The filter learning from data is normal behavior, and later we will see how that can be abused."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

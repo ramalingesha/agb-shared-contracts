@@ -26,7 +26,10 @@ export interface StudyJam {
     id: string;
     subject: string;
     grade?: number;
-    audience?: 'professional';
+    /**
+     * 2.35.0 (AGB-1228): `professional` (an IT or domain chapter) or `adult` (a college or adult lesson: no grade; challenges demand apply, explain, predict, interpret, analyse, evidence, assumptions, compare, with hint and idea support).
+     */
+    audience?: 'professional' | 'adult';
   };
   /**
    * Build hint: compact phone navigation for chapters with more than four sections.

@@ -323,6 +323,31 @@ function validateExamPrep233(schema) {
   else logError(`2.33.0: a minimal exam-prep was rejected: ${ajv.errorsText(ajv.errors)}`);
 }
 
+/** 2.35.0 (AGB-1228): a Study Jam chapter may carry audience `adult` (college or adult lessons). Additive: `professional` stays valid. */
+function validateStudyJamAdult235(schema) {
+  const ajv = new Ajv({ strict: false, logger: false, allErrors: true });
+  ajv.addSchema(schema, 'knowledge-api');
+  const ok = (d) => ajv.validate('knowledge-api#/definitions/ExplanationContent', d);
+  const example = loadJSON(path.join(__dirname, '..', 'examples', 'knowledge-api', 'explanation-content-studyjam-adult.json'));
+  if (ok(example)) logSuccess('2.35.0 example accepted: explanation-content-studyjam-adult.json');
+  else logError(`2.35.0 example explanation-content-studyjam-adult.json rejected: ${ajv.errorsText(ajv.errors)}`);
+  const withAudience = (a) => {
+    const d = JSON.parse(JSON.stringify(example));
+    if (a === undefined) delete d.studyJam.chapter.audience;
+    else d.studyJam.chapter.audience = a;
+    return d;
+  };
+  if (example.studyJam.chapter.audience !== 'adult') logError('2.35.0: the example must be an adult Study Jam');
+  if (ok(withAudience('professional'))) logSuccess('2.35.0: audience professional is still valid');
+  else logError('2.35.0: audience professional was rejected');
+  if (ok(withAudience(undefined))) logSuccess('2.35.0: a chapter with no audience is still valid');
+  else logError('2.35.0: a chapter with no audience was rejected');
+  for (const bad of ['child', 'Adult', '']) {
+    if (ok(withAudience(bad))) logError(`2.35.0: audience ${JSON.stringify(bad)} was accepted`);
+    else logSuccess(`2.35.0: rejects audience ${JSON.stringify(bad)}`);
+  }
+}
+
 function validateKnowledgeApiSchema() {
   const schemaPath = path.join(__dirname, '..', 'knowledge-api.schema.json');
   const packageJsonPath = path.join(__dirname, '..', 'package.json');
@@ -349,6 +374,7 @@ function validateKnowledgeApiSchema() {
   validateExamples222(schema);
   validateCollege232(schema);
   validateExamPrep233(schema);
+  validateStudyJamAdult235(schema);
   validatePackageFilesAllowlist(packageJson);
   validateGeneratedTypesExist(typesPath);
 
