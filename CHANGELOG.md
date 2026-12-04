@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.36.0] - 2026-12-04
+
+### Added (AGB-1240, parent setting for teacher access; strictly additive: an optional property and two new definitions; nothing removed, renamed or narrowed, no existing `required` list changes)
+
+- `dashboard/guardian.schema.json`: optional **`StudentProfile.shareWithTeachers`** (boolean; whether the parent lets teachers of a shared Circle see this child's notes and dashboard; off by default; user-management always sends it), **`SetTeacherSharingRequest`** (`{ shareWithTeachers, pin }`, `PUT /guardians/me/students/{studentId}/teacher-sharing`, the answer is the `StudentProfile`) and **`TeacherAccessResponse`** (`{ allowed }`, `GET /teacher-access/students/{studentId}`: true only when the parent turned sharing on AND the teacher shares a Circle with the child; never cache a positive answer).
+- Examples `student-profile-share-with-teachers.json`, `set-teacher-sharing-request.json`, `teacher-access-response.json`; tests in `scripts/validate-dashboard-schemas.js`; generated `types/dashboard/index.d.ts`.
+- Why: the parent decides whether teachers may see a child's notes and dashboard. Teacher screens stay AGB-1080; notes sharing stays Phase B (held).
+- **Not published and not tagged**: publish by hand with the owner's OK, then bump `^2.36.0` in user-management and the app.
+
 ## [2.35.0] - 2026-12-03
 
 ### Added (AGB-1228, epic AGB-1173 Studio Pack v1; strictly additive: enum values only; nothing removed, renamed or narrowed, no `required` list changes)

@@ -328,6 +328,7 @@ export interface DashboardContracts {
   ParentGateVerifyResult?: ParentGateVerifyResult;
   ProfileConsent?: ProfileConsent;
   SetParentPinRequest?: SetParentPinRequest;
+  SetTeacherSharingRequest?: SetTeacherSharingRequest;
   StepUpCompleteRequest?: StepUpCompleteRequest;
   StepUpCompleteResponse?: StepUpCompleteResponse;
   StepUpMethod?: StepUpMethod;
@@ -336,6 +337,7 @@ export interface DashboardContracts {
   StudentProfileList?: StudentProfileList;
   SwitchStudentResponse?: SwitchStudentResponse;
   SwitchToParentResponse?: SwitchToParentResponse;
+  TeacherAccessResponse?: TeacherAccessResponse;
   UpdateStudentProfileRequest?: UpdateStudentProfileRequest;
   EventActivityDone?: EventActivityDone;
   EventAnswer?: EventAnswer;
@@ -468,6 +470,10 @@ export interface StudentProfile {
   language: DashboardLanguage;
   avatar?: string;
   guardianId: DashboardId;
+  /**
+   * AGB-1240: whether the parent lets teachers of a shared Circle see this child's notes and dashboard. Off (false) by default; set only by the parent with the PIN (PUT /guardians/me/students/{studentId}/teacher-sharing). Optional here so older senders stay valid; user-management always sends it.
+   */
+  shareWithTeachers?: boolean;
   consent?: ProfileConsent;
   createdAt?: DashboardTime;
   ageBandGuardian?: GuardianAgeBand;
@@ -558,6 +564,16 @@ export interface SetParentPinRequest {
   currentPin?: string;
 }
 /**
+ * AGB-1240, PUT /guardians/me/students/{studentId}/teacher-sharing: the parent turns teacher access to this child's notes and dashboard on or off. Parent only, behind the PIN. The answer is the StudentProfile.
+ */
+export interface SetTeacherSharingRequest {
+  shareWithTeachers: boolean;
+  /**
+   * The parent PIN, 4 to 6 digits.
+   */
+  pin: string;
+}
+/**
  * POST /learners/me/step-up/complete (2.23.0). Send exactly what `method` asks: `password`, `totpCode` or `code` (both `password` and `totpCode` for password+totp).
  */
 export interface StepUpCompleteRequest {
@@ -612,6 +628,12 @@ export interface SwitchToParentResponse {
   accessToken: string;
   refreshToken: string;
   expiresInSeconds: number;
+}
+/**
+ * AGB-1240, GET /teacher-access/students/{studentId}: may the signed-in teacher see this child's notes and dashboard? True only when the parent turned sharing on AND the teacher shares a Circle with the child; every other case is false with no reason. Read on each call: never cache a positive answer.
+ */
+export interface TeacherAccessResponse {
+  allowed: boolean;
 }
 /**
  * PATCH /guardians/me/students/{studentId}: name, language, avatar only.
