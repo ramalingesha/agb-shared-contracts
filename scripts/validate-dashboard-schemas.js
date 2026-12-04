@@ -93,6 +93,12 @@ const EXAMPLES_2_21 = {
   'student-profile-guardian-band': ['guardian', 'StudentProfile'],
   'create-student-profile-request-guardian-band': ['guardian', 'CreateStudentProfileRequest'],
 };
+// 2.36.0 (AGB-1240): the parent's teacher-sharing setting and the teacher access check.
+const EXAMPLES_2_36 = {
+  'student-profile-share-with-teachers': ['guardian', 'StudentProfile'],
+  'set-teacher-sharing-request': ['guardian', 'SetTeacherSharingRequest'],
+  'teacher-access-response': ['guardian', 'TeacherAccessResponse'],
+};
 const NEW_EVENT_EXAMPLES = ['event-read-section-index', 'event-listen-section-index', 'event-round-complete-totals', 'event-correction-replacement', 'event-teach-back-no-key-words'];
 // 2.22.0 (AGB-1099): the answer with a mix-up id; the activity-done event is the 17th kind.
 const NEW_EVENT_EXAMPLES_2_22 = ['event-answer-mixup'];
@@ -198,10 +204,10 @@ test('every schema compiles, declares draft-07 and every definition has a title'
 test('every listed example validates against its definition', () => {
   for (const [name, [file, def]] of Object.entries(EXAMPLES)) valid(file, def, example(name));
   for (const [name, [file, def]] of Object.entries(EXAMPLES_2_21)) valid(file, def, example(name));
-  for (const [name, [file, def]] of Object.entries({ ...EXAMPLES_2_23, ...EXAMPLES_2_25, ...EXAMPLES_2_26, ...EXAMPLES_2_27, ...EXAMPLES_2_29 })) valid(file, def, example(name));
+  for (const [name, [file, def]] of Object.entries({ ...EXAMPLES_2_23, ...EXAMPLES_2_25, ...EXAMPLES_2_26, ...EXAMPLES_2_27, ...EXAMPLES_2_29, ...EXAMPLES_2_36 })) valid(file, def, example(name));
   for (const name of NEW_EVENT_EXAMPLES_2_29) validEvent(example(name));
   for (const name of [...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23]) validEvent(example(name));
-  const listed = new Set([...Object.keys(EXAMPLES), ...Object.keys(EXAMPLES_2_21), ...Object.keys(EXAMPLES_2_23), ...Object.keys(EXAMPLES_2_25), ...Object.keys(EXAMPLES_2_26), ...Object.keys(EXAMPLES_2_27), ...Object.keys(EXAMPLES_2_29), ...NEW_EVENT_EXAMPLES_2_29, ...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23, ...KINDS_2_29.map((k) => `event-${k}`)]);
+  const listed = new Set([...Object.keys(EXAMPLES), ...Object.keys(EXAMPLES_2_21), ...Object.keys(EXAMPLES_2_23), ...Object.keys(EXAMPLES_2_25), ...Object.keys(EXAMPLES_2_26), ...Object.keys(EXAMPLES_2_27), ...Object.keys(EXAMPLES_2_29), ...Object.keys(EXAMPLES_2_36), ...NEW_EVENT_EXAMPLES_2_29, ...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23, ...KINDS_2_29.map((k) => `event-${k}`)]);
   const onDisk = jsonFiles(EXAMPLE_DIR).map((f) => f.replace(/\.json$/, ''));
   assert.deepEqual(onDisk.filter((n) => !listed.has(n)), [], 'example without a test mapping');
   assert.deepEqual([...listed].filter((n) => !onDisk.includes(n)), [], 'mapping without an example');
@@ -673,7 +679,8 @@ test('2.25.0 is purely additive against the 2.24.0 tag: guardian.schema.json dif
   } catch { return; } // the 2.24.0 tag is not in a shallow clone: the example run above still covers it
   const old = JSON.parse(base);
   const now = readJson(path.join(SCHEMA_DIR, 'guardian.schema.json'));
-  assert.deepEqual(Object.keys(now.definitions).filter((k) => !(k in old.definitions)), [], 'no new definition');
+  // 2.36.0 (AGB-1240) adds two definitions and one optional StudentProfile property; nothing else may be new.
+  assert.deepEqual(Object.keys(now.definitions).filter((k) => !(k in old.definitions)), ['SetTeacherSharingRequest', 'TeacherAccessResponse'], 'no other new definition');
   for (const [name, def] of Object.entries(old.definitions)) {
     const cur = now.definitions[name];
     assert.ok(cur, `${name} was removed`);
@@ -684,6 +691,12 @@ test('2.25.0 is purely additive against the 2.24.0 tag: guardian.schema.json dif
       assert.deepEqual(cur.required, def.required, 'the required list is unchanged');
       assert.equal(cur.additionalProperties, def.additionalProperties);
       assert.deepEqual({ ...cur, properties: 0, description: 0 }, { ...def, properties: 0, description: 0 });
+    } else if (name === 'StudentProfile') {
+      const { shareWithTeachers, ...rest } = cur.properties;
+      assert.ok(shareWithTeachers, 'the optional shareWithTeachers property is present');
+      assert.deepEqual(rest, def.properties, 'StudentProfile existing properties changed');
+      assert.deepEqual(cur.required, def.required, 'the required list is unchanged');
+      assert.deepEqual({ ...cur, properties: 0 }, { ...def, properties: 0 });
     } else assert.deepEqual(cur, def, `${name} changed`);
   }
 });
@@ -1029,6 +1042,21 @@ test('2.29.0 the README, CHANGELOG and docs name the new version', () => {
   assert.ok(maj === 2 && min >= 29, v);
   assert.match(fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'), /^## \[2\.29\.0\]/m);
   for (const f of ['docs/CODEBASE_MAP.md', 'docs/ARCHITECTURE.md']) assert.ok(fs.readFileSync(path.join(ROOT, f), 'utf8').includes(`version ${v}`), f);
+});
+
+test('2.36.0 (AGB-1240): teacher sharing is a boolean on the profile, set with the PIN, answered as allowed true or false', () => {
+  assert.equal(example('student-profile').shareWithTeachers, undefined); // older senders stay valid
+  assert.equal(example('student-profile-share-with-teachers').shareWithTeachers, true);
+  const bad = example('student-profile-share-with-teachers'); bad.shareWithTeachers = 'yes';
+  invalid('guardian', 'StudentProfile', bad, 'type');
+  valid('guardian', 'SetTeacherSharingRequest', { shareWithTeachers: false, pin: '123456' });
+  invalid('guardian', 'SetTeacherSharingRequest', { shareWithTeachers: true }, 'required', 'pin');
+  invalid('guardian', 'SetTeacherSharingRequest', { pin: '4821' }, 'required', 'shareWithTeachers');
+  invalid('guardian', 'SetTeacherSharingRequest', { shareWithTeachers: true, pin: '12' }, 'pattern');
+  invalid('guardian', 'SetTeacherSharingRequest', { shareWithTeachers: 1, pin: '4821' }, 'type');
+  valid('guardian', 'TeacherAccessResponse', { allowed: true });
+  invalid('guardian', 'TeacherAccessResponse', {}, 'required', 'allowed');
+  invalid('guardian', 'TeacherAccessResponse', { allowed: false, reason: 'no circle' }, 'additionalProperties');
 });
 
 console.log(`\nDashboard contracts: ${passed} passed, ${failures} failed`);

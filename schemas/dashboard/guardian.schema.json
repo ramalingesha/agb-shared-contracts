@@ -86,6 +86,10 @@
         "guardianId": {
           "$ref": "common.schema.json#/definitions/DashboardId"
         },
+        "shareWithTeachers": {
+          "type": "boolean",
+          "description": "AGB-1240: whether the parent lets teachers of a shared Circle see this child's notes and dashboard. Off (false) by default; set only by the parent with the PIN (PUT /guardians/me/students/{studentId}/teacher-sharing). Optional here so older senders stay valid; user-management always sends it."
+        },
         "consent": {
           "$ref": "#/definitions/ProfileConsent"
         },
@@ -197,6 +201,40 @@
       },
       "minProperties": 1,
       "description": "PATCH /guardians/me/students/{studentId}: name, language, avatar only."
+    },
+    "SetTeacherSharingRequest": {
+      "title": "SetTeacherSharingRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shareWithTeachers",
+        "pin"
+      ],
+      "properties": {
+        "shareWithTeachers": {
+          "type": "boolean"
+        },
+        "pin": {
+          "type": "string",
+          "pattern": "^[0-9]{4,6}$",
+          "description": "The parent PIN, 4 to 6 digits."
+        }
+      },
+      "description": "AGB-1240, PUT /guardians/me/students/{studentId}/teacher-sharing: the parent turns teacher access to this child's notes and dashboard on or off. Parent only, behind the PIN. The answer is the StudentProfile."
+    },
+    "TeacherAccessResponse": {
+      "title": "TeacherAccessResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed"
+      ],
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        }
+      },
+      "description": "AGB-1240, GET /teacher-access/students/{studentId}: may the signed-in teacher see this child's notes and dashboard? True only when the parent turned sharing on AND the teacher shares a Circle with the child; every other case is false with no reason. Read on each call: never cache a positive answer."
     },
     "StudentProfileList": {
       "title": "StudentProfileList",
