@@ -163,7 +163,7 @@ const EXAMPLES_2_29 = {
   'note-list-query-category': ['progress-api', 'NoteListQuery'],
   'self-export-response-extras': ['progress-api', 'SelfExportResponse'],
 };
-const NEW_EVENT_EXAMPLES_2_29 = ['event-note-category-rename', 'event-note-category-delete', 'event-note-category-alias', 'event-note-category-redacted', 'event-saved-idea-remove', 'event-note-categoryid', 'event-note-categoryid-clear'];
+const NEW_EVENT_EXAMPLES_2_29 = ['event-note-category-rename', 'event-note-category-delete', 'event-note-category-alias', 'event-note-category-redacted', 'event-saved-idea-remove', 'event-note-categoryid', 'event-note-categoryid-clear', 'event-note-parent-reply'];
 // What 2.29.0 added to progress-api.schema.json, removed again so the older tag comparisons below still describe their own release.
 const ADDED_2_29 = { Note: ['categoryId', 'categoryLabel'], SelfExportNote: ['categoryId'], NoteListQuery: ['categoryId'], LearnerStatusResponse: ['capabilities'], SelfExportResponse: ['noteCategories', 'savedIdeas'] };
 const progressApiDefs = () => readJson(path.join(SCHEMA_DIR, 'progress-api.schema.json')).definitions;
@@ -174,6 +174,9 @@ function without229(now, old) {
   for (const [name, props] of Object.entries(ADDED_2_29)) for (const prop of props) delete out.definitions[name].properties[prop];
   out.definitions.EventResult.description = old.definitions.EventResult.description;
   out.definitions.SelfExportResponse.description = old.definitions.SelfExportResponse.description;
+  // AGB-1246: documentation only (deprecated + the real route in the description); the shape is compared as before
+  delete out.definitions.NoteReplyRequest.deprecated;
+  out.definitions.NoteReplyRequest.description = old.definitions.NoteReplyRequest.description;
   // privacy wording added in 2.29.0 on guardian-facing definitions
   for (const name of ['ChangeEntry', 'Note', 'NoteListResponse']) {
     if (old.definitions[name].description === undefined) delete out.definitions[name].description;
@@ -570,6 +573,8 @@ test('2.23.0 events: note detail gains quoteOffset and a server-set readOnly red
   // redacted is only ever `true` (const) and is documented as server-set
   validEvent(example('event-note-redacted-create'));
   validEvent(example('event-note-redacted-guardian-reply'));
+  validEvent(example('event-note-parent-reply')); // AGB-1246: how a parent replies to a child's note
+  assert.equal(example('event-note-parent-reply').actor, 'parent');
   invalidEvent(invalidExample('note-redacted-false'));
   const nonBool = event('note'); nonBool.detail.redacted = 'yes'; invalidEvent(nonBool);
   const props = readJson(path.join(SCHEMA_DIR, 'learning-event.schema.json')).definitions.EventNote.properties.detail.properties;
@@ -995,6 +1000,7 @@ test('2.29.0 is purely additive against the 2.28.0 tag (learning-event, progress
   const oldErrors = show('schemas/dashboard/dashboard-errors.json');
   const nowEvent = readJson(path.join(SCHEMA_DIR, 'learning-event.schema.json'));
   const nowApi = readJson(path.join(SCHEMA_DIR, 'progress-api.schema.json'));
+  if (oldApi) { delete nowApi.definitions.NoteReplyRequest.deprecated; nowApi.definitions.NoteReplyRequest.description = oldApi.definitions.NoteReplyRequest.description; } // AGB-1246: documentation only
   const nowReads = readJson(path.join(SCHEMA_DIR, 'progress-reads.schema.json'));
   const nowErrors = readJson(path.join(SCHEMA_DIR, 'dashboard-errors.json'));
   // generic: only these definitions may differ, only by these properties; required lists never change
