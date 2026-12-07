@@ -316,23 +316,29 @@ export interface DashboardContracts {
   ClaimCodeResponse?: ClaimCodeResponse;
   ClaimStudentRequest?: ClaimStudentRequest;
   ClaimableStudentsResponse?: ClaimableStudentsResponse;
+  CreateFamilyCodeRequest?: CreateFamilyCodeRequest;
   CreateStudentProfileRequest?: CreateStudentProfileRequest;
   CreateStudentProfileResponse?: CreateStudentProfileResponse;
   DataRequestResult?: DataRequestResult;
+  FamilyCodeResponse?: FamilyCodeResponse;
   GiveConsentRequest?: GiveConsentRequest;
   GuardianAgeBand?: GuardianAgeBand;
+  JoinCircleRequest?: JoinCircleRequest;
   LearnerRecordConsent?: LearnerRecordConsent;
   LearnerRecordConsentRequest?: LearnerRecordConsentRequest;
   ParentGateVerifyRequest?: ParentGateVerifyRequest;
   ParentGateVerifyResponse?: ParentGateVerifyResponse;
   ParentGateVerifyResult?: ParentGateVerifyResult;
   ProfileConsent?: ProfileConsent;
+  RemoveFromCircleRequest?: RemoveFromCircleRequest;
   SetParentPinRequest?: SetParentPinRequest;
   SetTeacherSharingRequest?: SetTeacherSharingRequest;
   StepUpCompleteRequest?: StepUpCompleteRequest;
   StepUpCompleteResponse?: StepUpCompleteResponse;
   StepUpMethod?: StepUpMethod;
   StepUpStartResponse?: StepUpStartResponse;
+  StudentCircle?: StudentCircle;
+  StudentCirclesResponse?: StudentCirclesResponse;
   StudentProfile?: StudentProfile;
   StudentProfileList?: StudentProfileList;
   SwitchStudentResponse?: SwitchStudentResponse;
@@ -440,6 +446,23 @@ export interface ClaimableStudentsResponse {
   }[];
 }
 /**
+ * AGB-1244, POST /circles/{circleId}/family-codes: a Circle admin makes a short code that parents use, with the parent PIN, to enrol their own child. The Circle must be marked minorLearners with self-join off (D94, D111).
+ */
+export interface CreateFamilyCodeRequest {
+  /**
+   * The Circle group the children are placed in. Optional only when the Circle has exactly one group.
+   */
+  groupId?: string;
+  /**
+   * Days the code works. Default 7.
+   */
+  expiresInDays?: number;
+  /**
+   * How many families may use the code. Default 30.
+   */
+  maxUses?: number;
+}
+/**
  * POST /guardians/me/students: the profile and the consent in one call. `ageBandGuardian` is the same age in the two-band form user-management stores (under13 or 13to17), an optional alias next to the unchanged `ageBand`. Drift today: user-management sends and accepts the two-band value (under13 or 13to17) IN `ageBand` and does not use `ageBandGuardian`; this four-band `ageBand` and the alias are the contract's side. Convergence is tracked as a follow-up.
  */
 export interface CreateStudentProfileRequest {
@@ -498,6 +521,19 @@ export interface DataRequestResult {
   status: 'accepted' | 'completed';
 }
 /**
+ * AGB-1244, the answer to CreateFamilyCodeRequest (201).
+ */
+export interface FamilyCodeResponse {
+  /**
+   * Shown once. Only a hash is kept.
+   */
+  code: string;
+  expiresAt: string;
+  maxUses: number;
+  circleId: string;
+  groupId: string;
+}
+/**
  * POST /guardians/me/students/{studentId}/consent.
  */
 export interface GiveConsentRequest {
@@ -506,6 +542,19 @@ export interface GiveConsentRequest {
    * @minItems 1
    */
   purposes: [string, ...string[]];
+}
+/**
+ * AGB-1244, POST /guardians/me/students/{studentId}/circles/join: the parent enrols their own child in the Circle the code belongs to. The answer is a StudentCircle (201). Every reason the code cannot be used is the same 404.
+ */
+export interface JoinCircleRequest {
+  /**
+   * The family code, typed by hand: case, spaces and dashes do not matter.
+   */
+  code: string;
+  /**
+   * The parent PIN, 4 to 6 digits; a wrong PIN counts towards the lockout.
+   */
+  pin: string;
 }
 /**
  * GET and PUT answer of /learners/me/record-consent (2.23.0): the learner's current own consent.
@@ -557,6 +606,15 @@ export interface ParentGateVerifyResult {
   elevatedUntil: DashboardTime;
 }
 /**
+ * AGB-1244, POST /guardians/me/students/{studentId}/circles/{circleId}/remove: the parent takes the child out of a Circle. The answer is the StudentCirclesResponse that is left.
+ */
+export interface RemoveFromCircleRequest {
+  /**
+   * The parent PIN, 4 to 6 digits.
+   */
+  pin: string;
+}
+/**
  * PUT /guardians/me/gate/pin. 4 to 6 digits. `currentPin` is required when changing an existing PIN.
  */
 export interface SetParentPinRequest {
@@ -605,6 +663,20 @@ export interface StepUpStartResponse {
    * @minItems 1
    */
   required?: ['password' | 'totp' | 'code', ...('password' | 'totp' | 'code')[]];
+}
+/**
+ * AGB-1244: one Circle a child belongs to.
+ */
+export interface StudentCircle {
+  circleId: string;
+  name: string;
+  joinedAt: string;
+}
+/**
+ * AGB-1244, GET /guardians/me/students/{studentId}/circles and the answer to a remove.
+ */
+export interface StudentCirclesResponse {
+  circles: StudentCircle[];
 }
 /**
  * GET /guardians/me/students.
