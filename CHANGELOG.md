@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Why: a parent joins a Circle for the child with the parent PIN so the child sees that Circle's lessons (D135).
 - **Not published and not tagged**: publish by hand with the owner's OK, then bump `^2.37.0` in user-management and the app.
 
+### Documentation (AGB-1246; no schema shape change)
+
+- `dashboard/progress-api.schema.json`: `NoteReplyRequest` is marked `deprecated` and its description now says what is true: there is no route `POST /students/{id}/notes/{noteId}/replies` (the progress service answers 404). A parent replies to a child's note with a parent event, `POST /api/v1/progress/events/parent`, carrying an `EventNote` (kind `note`, actor `parent`, `detail` = `{ noteId, action: "create", text }`). The definition stays (removing it would be breaking).
+- Example `examples/dashboard/event-note-parent-reply.json` and a validation test for it; `types/dashboard/index.d.ts` regenerated (comment only).
+
 ## [2.36.0] - 2026-12-04
 
 ### Added (AGB-1240, parent setting for teacher access; strictly additive: an optional property and two new definitions; nothing removed, renamed or narrowed, no existing `required` list changes)

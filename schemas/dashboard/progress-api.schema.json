@@ -500,7 +500,8 @@
         }
       },
       "minProperties": 1,
-      "description": "POST /students/{id}/notes/{noteId}/replies: text, a reaction, or both."
+      "deprecated": true,
+      "description": "DEPRECATED (AGB-1246, documentation only): there is no route POST /students/{id}/notes/{noteId}/replies; bahuvani-progress-service answers 404. A parent replies to a child's note with a parent event: POST /api/v1/progress/events/parent (parent token) carrying one EventNote (kind `note`, actor `parent`, actorId = the parent, profileId = the child) whose detail is { noteId: the child's note id, action: `create`, text }. The reply is accepted only for a note the guardian may see (not deleted, created after the claim); a note the parent cannot see, or a child that is not theirs, is refused. See examples/dashboard/event-note-parent-reply.json. This shape (text, a reaction, or both) is kept only so existing imports still resolve."
     },
     "ReviewItem": {
       "title": "ReviewItem",
