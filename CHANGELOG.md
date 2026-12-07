@@ -5,9 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.37.0] - 2026-12-07
 
-### Documentation only (AGB-1246; no schema shape change, no version bump)
+### Added (AGB-1244, a parent enrols the child in a Circle; strictly additive: six new definitions; nothing removed, renamed or narrowed, no existing `required` list changes)
+
+- `dashboard/guardian.schema.json`: **`CreateFamilyCodeRequest`** and **`FamilyCodeResponse`** (`POST /circles/{circleId}/family-codes`, a Circle admin makes a short code for a Circle marked `minorLearners` with self-join off), **`JoinCircleRequest`** (`{ code, pin }`, `POST /guardians/me/students/{studentId}/circles/join`, answer `StudentCircle`), **`RemoveFromCircleRequest`** (`{ pin }`, `POST /guardians/me/students/{studentId}/circles/{circleId}/remove`, answer `StudentCirclesResponse`), **`StudentCircle`** and **`StudentCirclesResponse`** (`GET /guardians/me/students/{studentId}/circles`).
+- Examples `create-family-code-request.json`, `family-code-response.json`, `join-circle-request.json`, `remove-from-circle-request.json`, `student-circle.json`, `student-circles-response.json`; tests in `scripts/validate-dashboard-schemas.js`; generated `types/dashboard/index.d.ts`.
+- Why: a parent joins a Circle for the child with the parent PIN so the child sees that Circle's lessons (D135).
+- **Not published and not tagged**: publish by hand with the owner's OK, then bump `^2.37.0` in user-management and the app.
+
+### Documentation (AGB-1246; no schema shape change)
 
 - `dashboard/progress-api.schema.json`: `NoteReplyRequest` is marked `deprecated` and its description now says what is true: there is no route `POST /students/{id}/notes/{noteId}/replies` (the progress service answers 404). A parent replies to a child's note with a parent event, `POST /api/v1/progress/events/parent`, carrying an `EventNote` (kind `note`, actor `parent`, `detail` = `{ noteId, action: "create", text }`). The definition stays (removing it would be breaking).
 - Example `examples/dashboard/event-note-parent-reply.json` and a validation test for it; `types/dashboard/index.d.ts` regenerated (comment only).

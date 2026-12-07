@@ -99,6 +99,15 @@ const EXAMPLES_2_36 = {
   'set-teacher-sharing-request': ['guardian', 'SetTeacherSharingRequest'],
   'teacher-access-response': ['guardian', 'TeacherAccessResponse'],
 };
+// 2.37.0 (AGB-1244): a parent enrols the child in a Circle with a family code and the parent PIN.
+const EXAMPLES_2_37 = {
+  'create-family-code-request': ['guardian', 'CreateFamilyCodeRequest'],
+  'family-code-response': ['guardian', 'FamilyCodeResponse'],
+  'join-circle-request': ['guardian', 'JoinCircleRequest'],
+  'remove-from-circle-request': ['guardian', 'RemoveFromCircleRequest'],
+  'student-circle': ['guardian', 'StudentCircle'],
+  'student-circles-response': ['guardian', 'StudentCirclesResponse'],
+};
 const NEW_EVENT_EXAMPLES = ['event-read-section-index', 'event-listen-section-index', 'event-round-complete-totals', 'event-correction-replacement', 'event-teach-back-no-key-words'];
 // 2.22.0 (AGB-1099): the answer with a mix-up id; the activity-done event is the 17th kind.
 const NEW_EVENT_EXAMPLES_2_22 = ['event-answer-mixup'];
@@ -207,10 +216,10 @@ test('every schema compiles, declares draft-07 and every definition has a title'
 test('every listed example validates against its definition', () => {
   for (const [name, [file, def]] of Object.entries(EXAMPLES)) valid(file, def, example(name));
   for (const [name, [file, def]] of Object.entries(EXAMPLES_2_21)) valid(file, def, example(name));
-  for (const [name, [file, def]] of Object.entries({ ...EXAMPLES_2_23, ...EXAMPLES_2_25, ...EXAMPLES_2_26, ...EXAMPLES_2_27, ...EXAMPLES_2_29, ...EXAMPLES_2_36 })) valid(file, def, example(name));
+  for (const [name, [file, def]] of Object.entries({ ...EXAMPLES_2_23, ...EXAMPLES_2_25, ...EXAMPLES_2_26, ...EXAMPLES_2_27, ...EXAMPLES_2_29, ...EXAMPLES_2_36, ...EXAMPLES_2_37 })) valid(file, def, example(name));
   for (const name of NEW_EVENT_EXAMPLES_2_29) validEvent(example(name));
   for (const name of [...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23]) validEvent(example(name));
-  const listed = new Set([...Object.keys(EXAMPLES), ...Object.keys(EXAMPLES_2_21), ...Object.keys(EXAMPLES_2_23), ...Object.keys(EXAMPLES_2_25), ...Object.keys(EXAMPLES_2_26), ...Object.keys(EXAMPLES_2_27), ...Object.keys(EXAMPLES_2_29), ...Object.keys(EXAMPLES_2_36), ...NEW_EVENT_EXAMPLES_2_29, ...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23, ...KINDS_2_29.map((k) => `event-${k}`)]);
+  const listed = new Set([...Object.keys(EXAMPLES), ...Object.keys(EXAMPLES_2_21), ...Object.keys(EXAMPLES_2_23), ...Object.keys(EXAMPLES_2_25), ...Object.keys(EXAMPLES_2_26), ...Object.keys(EXAMPLES_2_27), ...Object.keys(EXAMPLES_2_29), ...Object.keys(EXAMPLES_2_36), ...Object.keys(EXAMPLES_2_37), ...NEW_EVENT_EXAMPLES_2_29, ...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23, ...KINDS_2_29.map((k) => `event-${k}`)]);
   const onDisk = jsonFiles(EXAMPLE_DIR).map((f) => f.replace(/\.json$/, ''));
   assert.deepEqual(onDisk.filter((n) => !listed.has(n)), [], 'example without a test mapping');
   assert.deepEqual([...listed].filter((n) => !onDisk.includes(n)), [], 'mapping without an example');
@@ -684,8 +693,8 @@ test('2.25.0 is purely additive against the 2.24.0 tag: guardian.schema.json dif
   } catch { return; } // the 2.24.0 tag is not in a shallow clone: the example run above still covers it
   const old = JSON.parse(base);
   const now = readJson(path.join(SCHEMA_DIR, 'guardian.schema.json'));
-  // 2.36.0 (AGB-1240) adds two definitions and one optional StudentProfile property; nothing else may be new.
-  assert.deepEqual(Object.keys(now.definitions).filter((k) => !(k in old.definitions)), ['SetTeacherSharingRequest', 'TeacherAccessResponse'], 'no other new definition');
+  // 2.36.0 (AGB-1240) adds two definitions and one optional StudentProfile property; 2.37.0 (AGB-1244) adds six definitions; nothing else may be new.
+  assert.deepEqual(Object.keys(now.definitions).filter((k) => !(k in old.definitions)), ['SetTeacherSharingRequest', 'TeacherAccessResponse', 'CreateFamilyCodeRequest', 'FamilyCodeResponse', 'JoinCircleRequest', 'RemoveFromCircleRequest', 'StudentCircle', 'StudentCirclesResponse'], 'no other new definition');
   for (const [name, def] of Object.entries(old.definitions)) {
     const cur = now.definitions[name];
     assert.ok(cur, `${name} was removed`);
@@ -1063,6 +1072,26 @@ test('2.36.0 (AGB-1240): teacher sharing is a boolean on the profile, set with t
   valid('guardian', 'TeacherAccessResponse', { allowed: true });
   invalid('guardian', 'TeacherAccessResponse', {}, 'required', 'allowed');
   invalid('guardian', 'TeacherAccessResponse', { allowed: false, reason: 'no circle' }, 'additionalProperties');
+});
+
+test('2.37.0 (AGB-1244): family code, join and remove requests are strict, and the code alphabet has no look-alikes', () => {
+  valid('guardian', 'CreateFamilyCodeRequest', {});
+  valid('guardian', 'CreateFamilyCodeRequest', { maxUses: 200, expiresInDays: 30 });
+  invalid('guardian', 'CreateFamilyCodeRequest', { maxUses: 0 }, 'minimum');
+  invalid('guardian', 'CreateFamilyCodeRequest', { maxUses: 201 }, 'maximum');
+  invalid('guardian', 'CreateFamilyCodeRequest', { expiresInDays: 31 }, 'maximum');
+  invalid('guardian', 'CreateFamilyCodeRequest', { circleId: 'x' }, 'additionalProperties');
+  invalid('guardian', 'FamilyCodeResponse', { ...example('family-code-response'), code: 'K7M2Q9XI' }, 'pattern');
+  invalid('guardian', 'FamilyCodeResponse', { ...example('family-code-response'), code: 'K7M2Q9X' }, 'pattern');
+  invalid('guardian', 'JoinCircleRequest', { code: 'K7M2Q9XA' }, 'required', 'pin');
+  invalid('guardian', 'JoinCircleRequest', { pin: '4821' }, 'required', 'code');
+  invalid('guardian', 'JoinCircleRequest', { code: 'K7M2Q9XA', pin: '12' }, 'pattern');
+  invalid('guardian', 'JoinCircleRequest', { code: 'K7M2Q9XA', pin: '4821', studentId: 'x' }, 'additionalProperties');
+  invalid('guardian', 'RemoveFromCircleRequest', {}, 'required', 'pin');
+  invalid('guardian', 'RemoveFromCircleRequest', { pin: 'abcd' }, 'pattern');
+  invalid('guardian', 'StudentCircle', { circleId: 'c', name: 'n' }, 'required', 'joinedAt');
+  valid('guardian', 'StudentCirclesResponse', { circles: [] });
+  invalid('guardian', 'StudentCirclesResponse', {}, 'required', 'circles');
 });
 
 console.log(`\nDashboard contracts: ${passed} passed, ${failures} failed`);
