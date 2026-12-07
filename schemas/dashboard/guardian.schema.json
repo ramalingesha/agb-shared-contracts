@@ -236,6 +236,144 @@
       },
       "description": "AGB-1240, GET /teacher-access/students/{studentId}: may the signed-in teacher see this child's notes and dashboard? True only when the parent turned sharing on AND the teacher shares a Circle with the child; every other case is false with no reason. Read on each call: never cache a positive answer."
     },
+    "CreateFamilyCodeRequest": {
+      "title": "CreateFamilyCodeRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "groupId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The Circle group the children are placed in. Optional only when the Circle has exactly one group."
+        },
+        "expiresInDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "description": "Days the code works. Default 7."
+        },
+        "maxUses": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "How many families may use the code. Default 30."
+        }
+      },
+      "description": "AGB-1244, POST /circles/{circleId}/family-codes: a Circle admin makes a short code that parents use, with the parent PIN, to enrol their own child. The Circle must be marked minorLearners with self-join off (D94, D111)."
+    },
+    "FamilyCodeResponse": {
+      "title": "FamilyCodeResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "expiresAt",
+        "maxUses",
+        "circleId",
+        "groupId"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-HJKMNP-Z2-9]{8}$",
+          "description": "Shown once. Only a hash is kept."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "maxUses": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "circleId": {
+          "type": "string"
+        },
+        "groupId": {
+          "type": "string"
+        }
+      },
+      "description": "AGB-1244, the answer to CreateFamilyCodeRequest (201)."
+    },
+    "JoinCircleRequest": {
+      "title": "JoinCircleRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "pin"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "The family code, typed by hand: case, spaces and dashes do not matter."
+        },
+        "pin": {
+          "type": "string",
+          "pattern": "^[0-9]{4,6}$",
+          "description": "The parent PIN, 4 to 6 digits; a wrong PIN counts towards the lockout."
+        }
+      },
+      "description": "AGB-1244, POST /guardians/me/students/{studentId}/circles/join: the parent enrols their own child in the Circle the code belongs to. The answer is a StudentCircle (201). Every reason the code cannot be used is the same 404."
+    },
+    "RemoveFromCircleRequest": {
+      "title": "RemoveFromCircleRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pin"
+      ],
+      "properties": {
+        "pin": {
+          "type": "string",
+          "pattern": "^[0-9]{4,6}$",
+          "description": "The parent PIN, 4 to 6 digits."
+        }
+      },
+      "description": "AGB-1244, POST /guardians/me/students/{studentId}/circles/{circleId}/remove: the parent takes the child out of a Circle. The answer is the StudentCirclesResponse that is left."
+    },
+    "StudentCircle": {
+      "title": "StudentCircle",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "circleId",
+        "name",
+        "joinedAt"
+      ],
+      "properties": {
+        "circleId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "AGB-1244: one Circle a child belongs to."
+    },
+    "StudentCirclesResponse": {
+      "title": "StudentCirclesResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "circles"
+      ],
+      "properties": {
+        "circles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/StudentCircle"
+          }
+        }
+      },
+      "description": "AGB-1244, GET /guardians/me/students/{studentId}/circles and the answer to a remove."
+    },
     "StudentProfileList": {
       "title": "StudentProfileList",
       "type": "object",

@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.37.0] - 2026-12-07
+
+### Added (AGB-1244, a parent enrols the child in a Circle; strictly additive: six new definitions; nothing removed, renamed or narrowed, no existing `required` list changes)
+
+- `dashboard/guardian.schema.json`: **`CreateFamilyCodeRequest`** and **`FamilyCodeResponse`** (`POST /circles/{circleId}/family-codes`, a Circle admin makes a short code for a Circle marked `minorLearners` with self-join off), **`JoinCircleRequest`** (`{ code, pin }`, `POST /guardians/me/students/{studentId}/circles/join`, answer `StudentCircle`), **`RemoveFromCircleRequest`** (`{ pin }`, `POST /guardians/me/students/{studentId}/circles/{circleId}/remove`, answer `StudentCirclesResponse`), **`StudentCircle`** and **`StudentCirclesResponse`** (`GET /guardians/me/students/{studentId}/circles`).
+- Examples `create-family-code-request.json`, `family-code-response.json`, `join-circle-request.json`, `remove-from-circle-request.json`, `student-circle.json`, `student-circles-response.json`; tests in `scripts/validate-dashboard-schemas.js`; generated `types/dashboard/index.d.ts`.
+- Why: a parent joins a Circle for the child with the parent PIN so the child sees that Circle's lessons (D135).
+- **Not published and not tagged**: publish by hand with the owner's OK, then bump `^2.37.0` in user-management and the app.
+
 ## [2.36.0] - 2026-12-04
 
 ### Added (AGB-1240, parent setting for teacher access; strictly additive: an optional property and two new definitions; nothing removed, renamed or narrowed, no existing `required` list changes)
