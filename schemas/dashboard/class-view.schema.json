@@ -82,7 +82,9 @@
       "properties": {
         "sectionId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
         },
         "bands": {
           "type": "array",
@@ -242,10 +244,13 @@
       "properties": {
         "knowledgeId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
         },
         "sections": {
           "type": "array",
+          "maxItems": 100,
           "items": {
             "$ref": "#/definitions/ClassViewSection"
           }
@@ -256,7 +261,7 @@
       "title": "ClassViewTopic",
       "type": "object",
       "additionalProperties": false,
-      "description": "A section that needs another look. needsHelpFrom is at least 5 here (a topic is listed only when its true count reaches the step).",
+      "description": "A section that needs another look. Each (knowledgeId, sectionId) pair appears at most once in a topics list (JSON Schema draft-07 cannot express uniqueness on two properties, so producers must guarantee it; a test checks the examples). needsHelpFrom is at least 5 here (a topic is listed only when its true count reaches the step).",
       "required": [
         "knowledgeId",
         "sectionId",
@@ -267,11 +272,15 @@
       "properties": {
         "knowledgeId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
         },
         "sectionId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
         },
         "needsHelpFrom": {
           "allOf": [
@@ -399,7 +408,9 @@
       "properties": {
         "circleId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
         },
         "state": {
           "const": "ready"
@@ -434,12 +445,15 @@
         },
         "rulesVersion": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9][a-z0-9.-]{0,31}$"
         },
         "asOf": {
           "type": "string",
           "format": "date-time",
-          "description": "Rounded to the minute."
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:00Z$",
+          "description": "Rounded to the minute: seconds are 00 and there is no fraction (a precise time would be a differencing signal)."
         }
       }
     },
@@ -458,7 +472,9 @@
       "properties": {
         "circleId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
         },
         "state": {
           "const": "not-enough-shared"
@@ -469,11 +485,15 @@
         },
         "rulesVersion": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9][a-z0-9.-]{0,31}$"
         },
         "asOf": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:00Z$",
+          "description": "Rounded to the minute: seconds are 00 and there is no fraction (a precise time would be a differencing signal)."
         }
       }
     },
@@ -493,7 +513,7 @@
       "title": "ClassSummaryRequest",
       "type": "object",
       "additionalProperties": false,
-      "description": "AGB-1080, POST /api/v1/progress/internal/class-summary (UMS to the progress service only, signed; denied at the gateway). Strict: extra fields refused. More than 200 ids is refused (422), never truncated. minGroup can only be raised by the service, never lowered below 5.",
+      "description": "AGB-1080, POST /api/v1/progress/internal/class-summary (UMS to the progress service only, signed; denied at the gateway). Strict: extra fields refused. More than 200 ids is refused (422), never truncated. minGroup has a code floor of 5 (D6): the service can raise it, never lower it below 5.",
       "required": [
         "profileIds",
         "knowledgeIds",
@@ -507,7 +527,9 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
           }
         },
         "knowledgeIds": {
@@ -517,12 +539,14 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
           }
         },
         "minGroup": {
           "type": "integer",
-          "minimum": 3
+          "minimum": 5
         }
       }
     },
@@ -567,7 +591,9 @@
         },
         "rulesVersion": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9][a-z0-9.-]{0,31}$"
         }
       }
     },
@@ -585,7 +611,9 @@
         },
         "rulesVersion": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9][a-z0-9.-]{0,31}$"
         }
       }
     },
@@ -613,10 +641,14 @@
       "properties": {
         "circleId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
         },
         "name": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
         },
         "classSummary": {
           "type": "boolean",

@@ -1141,9 +1141,6 @@ test('2.38.0 (AGB-1080): the class view is a CLOSED schema: every object has add
     StopClassSummaryRequest: ['enabled', 'pin'],
     MyCircleClassView: ['available'],
   });
-  // no key anywhere that could carry a child
-  const all = JSON.stringify(Object.values(keys));
-  assert.equal(/child(Id|ren)s?\b|studentId|profileId"|name"\s*:|rank|score|note|activity/i.test(all.replace('profileIds', '').replace('"name"', '').replace('childrenFrom', '')), false);
 });
 
 test('2.38.0 (AGB-1080): the six causes are WeakSpotCause minus rushed-or-peeked, in the fixed order; three fixed bands', () => {
@@ -1168,29 +1165,47 @@ test('2.38.0 (AGB-1080): examples are valid; the layout is always three bands an
   assert.equal('childrenFrom' in example('class-view-response-not-enough-shared'), false);
 });
 
-test('2.38.0 (AGB-1080): invalid class view documents are rejected, each for the right reason', () => {
-  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-extra-key'));
-  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-two-bands'));
-  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-bands-out-of-order'));
-  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-count-not-multiple-of-5'));
-  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-cause-peeked'));
-  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-causes-out-of-order'));
-  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-eleven-topics'));
-  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-not-enough-with-numbers'));
+test('2.38.0 (AGB-1080): invalid class view documents are rejected, each for its intended keyword', () => {
+  const V = (name, keyword, where) => invalid('class-view', 'ClassViewResponse', invalidExample(name), keyword, where);
+  V('class-view-extra-key', 'additionalProperties', 'childIds');
+  V('class-view-extra-key-top', 'additionalProperties', 'childList');
+  V('class-view-extra-key-band', 'additionalProperties', 'childIds');
+  V('class-view-extra-key-cause', 'additionalProperties', 'names');
+  V('class-view-extra-key-topic', 'additionalProperties', 'profileId');
+  V('class-view-two-bands', 'minItems');
+  V('class-view-four-bands', 'maxItems');
+  V('class-view-bands-out-of-order', 'const');
+  V('class-view-causes-out-of-order', 'const');
+  V('class-view-cause-peeked', 'enum');
+  V('class-view-count-not-multiple-of-5', 'multipleOf');
+  V('class-view-eleven-topics', 'maxItems');
+  V('class-view-not-enough-with-numbers', 'additionalProperties', 'childrenFrom');
+  V('class-view-not-enough-with-chapters', 'additionalProperties', 'chapters');
+  V('class-view-not-enough-with-topics', 'additionalProperties', 'topics');
+  V('class-view-as-of-seconds', 'pattern');
+  V('class-view-as-of-fraction', 'pattern');
   invalid('class-view', 'ClassSummaryRequest', invalidExample('class-summary-request-201-ids'), 'maxItems');
-  // a count of 4 or 7 is never a rounded number; a negative or oversize count is refused
-  for (const n of [1, 4, 7, -5, 205]) { const d = example('class-view-response'); d.chapters[0].sections[0].needsHelpFrom = n; invalid('class-view', 'ClassViewResponse', d); }
-  // a topic below the step is not listed
-  const low = example('class-view-response'); low.topics[0].needsHelpFrom = 0; invalid('class-view', 'ClassViewResponse', low);
-  // a state with data may not be "unavailable"
-  const un = example('class-view-response'); un.state = 'unavailable'; invalid('class-view', 'ClassViewResponse', un);
-  // ready needs the numbers; ids of children never fit anywhere
-  const noChildren = example('class-view-response'); delete noChildren.childrenFrom; invalid('class-view', 'ClassViewResponse', noChildren);
+  invalid('class-view', 'ClassSummaryRequest', invalidExample('class-summary-request-min-group-4'), 'minimum');
+  // a count of 4 or 7 is never a rounded number; negative or oversize is refused
+  for (const [n, kw] of [[1, 'multipleOf'], [4, 'multipleOf'], [7, 'multipleOf'], [-5, 'minimum'], [205, 'maximum']]) { const d = example('class-view-response'); d.chapters[0].sections[0].needsHelpFrom = n; invalid('class-view', 'ClassViewResponse', d, kw); }
+  const low = example('class-view-response'); low.topics[0].needsHelpFrom = 0; invalid('class-view', 'ClassViewResponse', low, 'minimum');
+  const un = example('class-view-response'); un.state = 'unavailable'; invalid('class-view', 'ClassViewResponse', un, 'const');
+  const noChildren = example('class-view-response'); delete noChildren.childrenFrom; invalid('class-view', 'ClassViewResponse', noChildren, 'required', 'childrenFrom');
   const topic = example('class-view-response'); topic.topics[0].classTipKey = 'Revisit the card'; invalid('class-view', 'ClassViewResponse', topic, 'pattern');
+  // free-text fields are bounded
+  const longId = example('class-view-response'); longId.circleId = 'a'.repeat(129); invalid('class-view', 'ClassViewResponse', longId, 'maxLength');
+  const badId = example('class-view-response'); badId.chapters[0].knowledgeId = 'bad id/../x'; invalid('class-view', 'ClassViewResponse', badId, 'pattern');
+  const badRules = example('class-view-response'); badRules.rulesVersion = 'Understanding V1'; invalid('class-view', 'ClassViewResponse', badRules, 'pattern');
+  const manySections = example('class-view-response'); manySections.chapters[0].sections = Array.from({ length: 101 }, () => structuredClone(example('class-view-response').chapters[0].sections[0])); invalid('class-view', 'ClassViewResponse', manySections, 'maxItems');
+  const longName = example('circle-sharing-list'); longName.circles[0].name = 'n'.repeat(201); invalid('class-view', 'CircleSharingList', longName, 'maxLength');
+  // topics list: each (knowledgeId, sectionId) once (draft-07 cannot say so; the examples keep to it)
+  const pairs = example('class-view-response').topics.map((t) => `${t.knowledgeId}/${t.sectionId}`);
+  assert.equal(new Set(pairs).size, pairs.length);
 });
 
 test('2.38.0 (AGB-1080): internal class-summary request and answer are strict', () => {
-  invalid('class-view', 'ClassSummaryRequest', { ...example('class-summary-request'), minGroup: 2 }, 'minimum');
+  invalid('class-view', 'ClassSummaryRequest', { ...example('class-summary-request'), minGroup: 4 }, 'minimum'); // the floor is 5 (D6)
+  valid('class-view', 'ClassSummaryRequest', { ...example('class-summary-request'), minGroup: 5 });
   invalid('class-view', 'ClassSummaryRequest', { ...example('class-summary-request'), profileIds: [] }, 'minItems');
   invalid('class-view', 'ClassSummaryRequest', { ...example('class-summary-request'), knowledgeIds: [] }, 'minItems');
   invalid('class-view', 'ClassSummaryRequest', { ...example('class-summary-request'), circleId: 'x' }, 'additionalProperties');
