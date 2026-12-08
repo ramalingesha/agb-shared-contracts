@@ -550,6 +550,9 @@ export interface ClassSummaryReady {
 }
 export interface ClassViewChapter {
   knowledgeId: string;
+  /**
+   * @maxItems 100
+   */
   sections: ClassViewSection[];
 }
 /**
@@ -599,7 +602,7 @@ export interface ClassViewSection {
   ];
 }
 /**
- * A section that needs another look. needsHelpFrom is at least 5 here (a topic is listed only when its true count reaches the step).
+ * A section that needs another look. Each (knowledgeId, sectionId) pair appears at most once in a topics list (JSON Schema draft-07 cannot express uniqueness on two properties, so producers must guarantee it; a test checks the examples). needsHelpFrom is at least 5 here (a topic is listed only when its true count reaches the step).
  */
 export interface ClassViewTopic {
   knowledgeId: string;
@@ -637,7 +640,7 @@ export interface ClassViewTopic {
   classTipKey: string;
 }
 /**
- * AGB-1080, POST /api/v1/progress/internal/class-summary (UMS to the progress service only, signed; denied at the gateway). Strict: extra fields refused. More than 200 ids is refused (422), never truncated. minGroup can only be raised by the service, never lowered below 5.
+ * AGB-1080, POST /api/v1/progress/internal/class-summary (UMS to the progress service only, signed; denied at the gateway). Strict: extra fields refused. More than 200 ids is refused (422), never truncated. minGroup has a code floor of 5 (D6): the service can raise it, never lower it below 5.
  */
 export interface ClassSummaryRequest {
   /**
@@ -714,7 +717,7 @@ export interface ClassViewReady {
       ];
   rulesVersion: string;
   /**
-   * Rounded to the minute.
+   * Rounded to the minute: seconds are 00 and there is no fraction (a precise time would be a differencing signal).
    */
   asOf: string;
 }
@@ -726,6 +729,9 @@ export interface ClassViewTooFew {
   state: 'not-enough-shared';
   minGroup: number;
   rulesVersion: string;
+  /**
+   * Rounded to the minute: seconds are 00 and there is no fraction (a precise time would be a differencing signal).
+   */
   asOf: string;
 }
 /**
