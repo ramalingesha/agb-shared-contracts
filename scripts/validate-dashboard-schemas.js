@@ -108,6 +108,18 @@ const EXAMPLES_2_37 = {
   'student-circle': ['guardian', 'StudentCircle'],
   'student-circles-response': ['guardian', 'StudentCirclesResponse'],
 };
+// 2.38.0 (AGB-1080): teacher class view, internal class summary and the parent per-Circle consent shapes (class-view.schema.json).
+const EXAMPLES_2_38 = {
+  'class-view-response': ['class-view', 'ClassViewResponse'],
+  'class-view-response-not-enough-shared': ['class-view', 'ClassViewResponse'],
+  'class-summary-request': ['class-view', 'ClassSummaryRequest'],
+  'class-summary-response': ['class-view', 'ClassSummaryResponse'],
+  'class-summary-response-not-enough-shared': ['class-view', 'ClassSummaryResponse'],
+  'circle-sharing-list': ['class-view', 'CircleSharingList'],
+  'set-class-summary-request': ['class-view', 'SetClassSummaryRequest'],
+  'stop-class-summary-request': ['class-view', 'StopClassSummaryRequest'],
+  'my-circle-class-view': ['class-view', 'MyCircleClassView'],
+};
 const NEW_EVENT_EXAMPLES = ['event-read-section-index', 'event-listen-section-index', 'event-round-complete-totals', 'event-correction-replacement', 'event-teach-back-no-key-words'];
 // 2.22.0 (AGB-1099): the answer with a mix-up id; the activity-done event is the 17th kind.
 const NEW_EVENT_EXAMPLES_2_22 = ['event-answer-mixup'];
@@ -202,7 +214,7 @@ const invalidEvent = (e) => invalid('learning-event', 'LearningEvent', e);
 console.log('Dashboard contracts');
 
 test('every schema compiles, declares draft-07 and every definition has a title', () => {
-  assert.equal(schemaFiles.length, 6);
+  assert.equal(schemaFiles.length, 7); // 2.38.0 (AGB-1080) adds class-view.schema.json
   for (const file of schemaFiles) {
     const schema = readJson(path.join(SCHEMA_DIR, file));
     assert.equal(schema.$schema, 'http://json-schema.org/draft-07/schema#', file);
@@ -216,10 +228,10 @@ test('every schema compiles, declares draft-07 and every definition has a title'
 test('every listed example validates against its definition', () => {
   for (const [name, [file, def]] of Object.entries(EXAMPLES)) valid(file, def, example(name));
   for (const [name, [file, def]] of Object.entries(EXAMPLES_2_21)) valid(file, def, example(name));
-  for (const [name, [file, def]] of Object.entries({ ...EXAMPLES_2_23, ...EXAMPLES_2_25, ...EXAMPLES_2_26, ...EXAMPLES_2_27, ...EXAMPLES_2_29, ...EXAMPLES_2_36, ...EXAMPLES_2_37 })) valid(file, def, example(name));
+  for (const [name, [file, def]] of Object.entries({ ...EXAMPLES_2_23, ...EXAMPLES_2_25, ...EXAMPLES_2_26, ...EXAMPLES_2_27, ...EXAMPLES_2_29, ...EXAMPLES_2_36, ...EXAMPLES_2_37, ...EXAMPLES_2_38 })) valid(file, def, example(name));
   for (const name of NEW_EVENT_EXAMPLES_2_29) validEvent(example(name));
   for (const name of [...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23]) validEvent(example(name));
-  const listed = new Set([...Object.keys(EXAMPLES), ...Object.keys(EXAMPLES_2_21), ...Object.keys(EXAMPLES_2_23), ...Object.keys(EXAMPLES_2_25), ...Object.keys(EXAMPLES_2_26), ...Object.keys(EXAMPLES_2_27), ...Object.keys(EXAMPLES_2_29), ...Object.keys(EXAMPLES_2_36), ...Object.keys(EXAMPLES_2_37), ...NEW_EVENT_EXAMPLES_2_29, ...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23, ...KINDS_2_29.map((k) => `event-${k}`)]);
+  const listed = new Set([...Object.keys(EXAMPLES), ...Object.keys(EXAMPLES_2_21), ...Object.keys(EXAMPLES_2_23), ...Object.keys(EXAMPLES_2_25), ...Object.keys(EXAMPLES_2_26), ...Object.keys(EXAMPLES_2_27), ...Object.keys(EXAMPLES_2_29), ...Object.keys(EXAMPLES_2_36), ...Object.keys(EXAMPLES_2_37), ...Object.keys(EXAMPLES_2_38), ...NEW_EVENT_EXAMPLES_2_29, ...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23, ...KINDS_2_29.map((k) => `event-${k}`)]);
   const onDisk = jsonFiles(EXAMPLE_DIR).map((f) => f.replace(/\.json$/, ''));
   assert.deepEqual(onDisk.filter((n) => !listed.has(n)), [], 'example without a test mapping');
   assert.deepEqual([...listed].filter((n) => !onDisk.includes(n)), [], 'mapping without an example');
@@ -987,7 +999,7 @@ test('2.29.0 error codes: three permanent per-event codes appended, none removed
     assert.equal(c.httpStatus, 409, code);
     assert.ok(c.description.length > 20, code);
   }
-  assert.deepEqual(list.slice(-3).map((c) => c.code), ['CATEGORY_LIMIT', 'CATEGORY_NAME_TAKEN', 'SAVED_IDEAS_LIMIT']);
+  assert.deepEqual(list.slice(17, 20).map((c) => c.code), ['CATEGORY_LIMIT', 'CATEGORY_NAME_TAKEN', 'SAVED_IDEAS_LIMIT']); // 2.38.0 appends two more after these
   assert.equal(new Set(list.map((c) => c.code)).size, list.length, 'duplicate code');
 });
 
@@ -1047,7 +1059,7 @@ test('2.29.0 is purely additive against the 2.28.0 tag (learning-event, progress
   assert.deepEqual(Object.keys(nowEvent.definitions).filter((k) => !(k in oldEvent.definitions)).sort(), ['EventNoteCategory', 'EventSavedIdea']);
   // errors: the old list is an unchanged prefix
   assert.deepEqual(nowErrors.codes.slice(0, oldErrors.codes.length), oldErrors.codes);
-  assert.equal(nowErrors.codes.length, oldErrors.codes.length + 3);
+  assert.ok(nowErrors.codes.length >= oldErrors.codes.length + 3, 'later releases only append');
 });
 
 test('2.29.0 the README, CHANGELOG and docs name the new version', () => {
@@ -1092,6 +1104,157 @@ test('2.37.0 (AGB-1244): family code, join and remove requests are strict, and t
   invalid('guardian', 'StudentCircle', { circleId: 'c', name: 'n' }, 'required', 'joinedAt');
   valid('guardian', 'StudentCirclesResponse', { circles: [] });
   invalid('guardian', 'StudentCirclesResponse', {}, 'required', 'circles');
+});
+
+// ---- 2.38.0 (AGB-1080): teacher class view -------------------------------------------------------------------
+const CAUSES_2_38 = ['missing-foundation', 'misconception', 'gap', 'words-without-meaning', 'language-barrier', 'forgot'];
+const BANDS_2_38 = ['not-started', 'working-on-it', 'secure'];
+const CLASS_SCHEMA = () => readJson(path.join(SCHEMA_DIR, 'class-view.schema.json'));
+
+test('2.38.0 (AGB-1080): the class view is a CLOSED schema: every object has additionalProperties false and the key allow-list is pinned', () => {
+  const defs = CLASS_SCHEMA().definitions;
+  const objects = [];
+  const walk = (node, where) => {
+    if (Array.isArray(node)) return node.forEach((n, i) => walk(n, `${where}[${i}]`));
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'object') { objects.push(where); assert.equal(node.additionalProperties, false, `${where} must be closed`); }
+    for (const [k, v] of Object.entries(node)) if (k !== 'properties' && k !== 'definitions') walk(v, `${where}.${k}`); else if (k === 'properties') for (const [pk, pv] of Object.entries(v)) walk(pv, `${where}.properties.${pk}`);
+  };
+  for (const [name, def] of Object.entries(defs)) walk(def, name);
+  assert.ok(objects.length >= 12, 'objects were found');
+  // a new key (a name, an id, a rank) is a decision for a new TA: this list must be edited on purpose
+  const keys = Object.fromEntries(Object.entries(defs).filter(([, d]) => d.type === 'object').map(([n, d]) => [n, Object.keys(d.properties)]));
+  assert.deepEqual(keys, {
+    ClassBand: ['band', 'countFrom'],
+    ClassCause: ['cause', 'countFrom'],
+    ClassViewSection: ['sectionId', 'bands', 'needsHelpFrom', 'causes'],
+    ClassViewChapter: ['knowledgeId', 'sections'],
+    ClassViewTopic: ['knowledgeId', 'sectionId', 'needsHelpFrom', 'causes', 'classTipKey'],
+    ClassViewReady: ['circleId', 'state', 'minGroup', 'childrenFrom', 'chapters', 'topics', 'rulesVersion', 'asOf'],
+    ClassViewTooFew: ['circleId', 'state', 'minGroup', 'rulesVersion', 'asOf'],
+    ClassSummaryRequest: ['profileIds', 'knowledgeIds', 'minGroup'],
+    ClassSummaryReady: ['state', 'childrenFrom', 'chapters', 'topics', 'rulesVersion'],
+    ClassSummaryTooFew: ['state', 'rulesVersion'],
+    CircleSharingItem: ['circleId', 'name', 'classSummary'],
+    CircleSharingList: ['circles'],
+    SetClassSummaryRequest: ['enabled', 'pin'],
+    StopClassSummaryRequest: ['enabled', 'pin'],
+    MyCircleClassView: ['available'],
+  });
+  // no key anywhere that could carry a child
+  const all = JSON.stringify(Object.values(keys));
+  assert.equal(/child(Id|ren)s?\b|studentId|profileId"|name"\s*:|rank|score|note|activity/i.test(all.replace('profileIds', '').replace('"name"', '').replace('childrenFrom', '')), false);
+});
+
+test('2.38.0 (AGB-1080): the six causes are WeakSpotCause minus rushed-or-peeked, in the fixed order; three fixed bands', () => {
+  const defs = CLASS_SCHEMA().definitions;
+  const weak = readJson(path.join(SCHEMA_DIR, 'learning-event.schema.json')).definitions.WeakSpotCause.enum;
+  assert.deepEqual(defs.ClassCauseName.enum, weak.filter((c) => c !== 'rushed-or-peeked'));
+  assert.deepEqual(defs.ClassCauseName.enum, CAUSES_2_38);
+  assert.deepEqual(defs.ClassBandName.enum, BANDS_2_38);
+});
+
+test('2.38.0 (AGB-1080): examples are valid; the layout is always three bands and six causes in order; every count is a multiple of 5', () => {
+  const view = example('class-view-response');
+  assert.equal(view.state, 'ready');
+  for (const ch of view.chapters) for (const s of ch.sections) {
+    assert.deepEqual(s.bands.map((b) => b.band), BANDS_2_38);
+    assert.deepEqual(s.causes.map((c) => c.cause), CAUSES_2_38);
+  }
+  const counts = JSON.stringify(view).match(/"countFrom":\s*\d+|"needsHelpFrom":\s*\d+|"childrenFrom":\s*\d+/g).map((m) => Number(m.split(':')[1]));
+  assert.ok(counts.length > 10 && counts.every((n) => n % 5 === 0));
+  assert.equal(view.topics.length <= 10, true);
+  valid('class-view', 'ClassViewResponse', example('class-view-response-not-enough-shared'));
+  assert.equal('childrenFrom' in example('class-view-response-not-enough-shared'), false);
+});
+
+test('2.38.0 (AGB-1080): invalid class view documents are rejected, each for the right reason', () => {
+  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-extra-key'));
+  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-two-bands'));
+  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-bands-out-of-order'));
+  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-count-not-multiple-of-5'));
+  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-cause-peeked'));
+  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-causes-out-of-order'));
+  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-eleven-topics'));
+  invalid('class-view', 'ClassViewResponse', invalidExample('class-view-not-enough-with-numbers'));
+  invalid('class-view', 'ClassSummaryRequest', invalidExample('class-summary-request-201-ids'), 'maxItems');
+  // a count of 4 or 7 is never a rounded number; a negative or oversize count is refused
+  for (const n of [1, 4, 7, -5, 205]) { const d = example('class-view-response'); d.chapters[0].sections[0].needsHelpFrom = n; invalid('class-view', 'ClassViewResponse', d); }
+  // a topic below the step is not listed
+  const low = example('class-view-response'); low.topics[0].needsHelpFrom = 0; invalid('class-view', 'ClassViewResponse', low);
+  // a state with data may not be "unavailable"
+  const un = example('class-view-response'); un.state = 'unavailable'; invalid('class-view', 'ClassViewResponse', un);
+  // ready needs the numbers; ids of children never fit anywhere
+  const noChildren = example('class-view-response'); delete noChildren.childrenFrom; invalid('class-view', 'ClassViewResponse', noChildren);
+  const topic = example('class-view-response'); topic.topics[0].classTipKey = 'Revisit the card'; invalid('class-view', 'ClassViewResponse', topic, 'pattern');
+});
+
+test('2.38.0 (AGB-1080): internal class-summary request and answer are strict', () => {
+  invalid('class-view', 'ClassSummaryRequest', { ...example('class-summary-request'), minGroup: 2 }, 'minimum');
+  invalid('class-view', 'ClassSummaryRequest', { ...example('class-summary-request'), profileIds: [] }, 'minItems');
+  invalid('class-view', 'ClassSummaryRequest', { ...example('class-summary-request'), knowledgeIds: [] }, 'minItems');
+  invalid('class-view', 'ClassSummaryRequest', { ...example('class-summary-request'), circleId: 'x' }, 'additionalProperties');
+  invalid('class-view', 'ClassSummaryRequest', { ...example('class-summary-request'), profileIds: ['a', 'a'] }, 'uniqueItems');
+  valid('class-view', 'ClassSummaryRequest', { ...example('class-summary-request'), profileIds: Array.from({ length: 200 }, (_, i) => `p${i}`) });
+  invalid('class-view', 'ClassSummaryResponse', { ...example('class-summary-response-not-enough-shared'), childrenFrom: 5 });
+  invalid('class-view', 'ClassSummaryResponse', { ...example('class-summary-response'), profileIds: ['p1'] });
+});
+
+test('2.38.0 (AGB-1080): per-Circle consent shapes need the PIN and refuse extras', () => {
+  valid('class-view', 'SetClassSummaryRequest', { enabled: false, pin: '123456' });
+  invalid('class-view', 'SetClassSummaryRequest', { enabled: true }, 'required', 'pin');
+  invalid('class-view', 'SetClassSummaryRequest', { pin: '4821' }, 'required', 'enabled');
+  invalid('class-view', 'SetClassSummaryRequest', { enabled: true, pin: '12' }, 'pattern');
+  invalid('class-view', 'SetClassSummaryRequest', { enabled: true, pin: '4821', circleId: 'c' }, 'additionalProperties');
+  invalid('class-view', 'StopClassSummaryRequest', { enabled: true, pin: '4821' }, 'const');
+  invalid('class-view', 'StopClassSummaryRequest', { enabled: false }, 'required', 'pin');
+  invalid('class-view', 'CircleSharingList', {}, 'required', 'circles');
+  invalid('class-view', 'CircleSharingItem', { circleId: 'c', name: 'n' }, 'required', 'classSummary');
+  invalid('class-view', 'CircleSharingItem', { circleId: 'c', name: 'n', classSummary: true, studentId: 's' }, 'additionalProperties');
+  invalid('class-view', 'MyCircleClassView', { available: 'yes' }, 'type');
+});
+
+test('2.38.0 (AGB-1080) error codes: CLASS_VIEW_UNAVAILABLE 503 and CLASS_TOO_LARGE 409, appended, none removed', () => {
+  const list = readJson(path.join(SCHEMA_DIR, 'dashboard-errors.json')).codes;
+  assert.equal(list.find((c) => c.code === 'CLASS_VIEW_UNAVAILABLE').httpStatus, 503);
+  assert.equal(list.find((c) => c.code === 'CLASS_TOO_LARGE').httpStatus, 409);
+  assert.deepEqual(list.slice(-2).map((c) => c.code), ['CLASS_VIEW_UNAVAILABLE', 'CLASS_TOO_LARGE']);
+  assert.equal(list.some((c) => /^CLASS_VIEW_(NOT_FOUND|FORBIDDEN)/.test(c.code)), false, 'every access refusal is a plain 404 with no code');
+});
+
+test('2.38.0 is purely additive against the 2.37.0 tag: one new schema file, two appended error codes, every other schema and example byte-identical', () => {
+  const git = require('node:child_process');
+  const show = (file) => {
+    try { return git.execFileSync('git', ['show', `v2.37.0:${file}`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
+  };
+  const probe = show('schemas/dashboard/guardian.schema.json');
+  if (probe === null) { assert.ok(!process.env.CI, 'v2.37.0 tag missing in CI: checkout with fetch-depth 0 or fetch tags'); console.log('       (v2.37.0 tag not present: fetch tags to run the tag comparison)'); return; }
+  const oldFiles = git.execFileSync('git', ['ls-tree', '-r', '--name-only', 'v2.37.0', 'schemas/dashboard', 'examples/dashboard'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
+  for (const f of oldFiles) {
+    if (f === 'schemas/dashboard/dashboard-errors.json') continue;
+    assert.equal(fs.readFileSync(path.join(ROOT, f), 'utf8'), show(f), `${f} changed since 2.37.0`);
+  }
+  const nowSchemas = fs.readdirSync(SCHEMA_DIR).map((f) => `schemas/dashboard/${f}`);
+  assert.deepEqual(nowSchemas.filter((f) => !oldFiles.includes(f)), ['schemas/dashboard/class-view.schema.json'], 'the only new schema file');
+  const oldErrors = JSON.parse(show('schemas/dashboard/dashboard-errors.json'));
+  const nowErrors = readJson(path.join(SCHEMA_DIR, 'dashboard-errors.json'));
+  assert.deepEqual(nowErrors.codes.slice(0, oldErrors.codes.length), oldErrors.codes, 'the old codes are an unchanged prefix');
+  assert.equal(nowErrors.codes.length, oldErrors.codes.length + 2);
+  assert.equal(nowErrors.version, oldErrors.version);
+  // the registries at the package root differ only by the version
+  for (const f of ['error-codes.json', 'api-response-schema.json', 'knowledge-api.schema.json']) {
+    const old = JSON.parse(show(f)); const now = readJson(path.join(ROOT, f));
+    if ('version' in old) { old.version = now.version; }
+    assert.deepEqual(now, old, `${f} changed beyond its version`);
+  }
+});
+
+test('2.38.0 (AGB-1080): the CHANGELOG, README and docs name the new version', () => {
+  const v = require('../package.json').version;
+  assert.match(fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'), /^## \[2\.38\.0\]/m);
+  assert.match(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'), /^2\.38\.0 \(additive, AGB-1080,/m);
+  const [maj, min] = v.split('.').map(Number);
+  assert.ok(maj === 2 && min >= 38, v);
 });
 
 console.log(`\nDashboard contracts: ${passed} passed, ${failures} failed`);

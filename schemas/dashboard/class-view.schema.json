@@ -1,0 +1,698 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ClassView",
+  "description": "Teacher class view (AGB-1080, contracts 2.38.0): the closed answer of the class-view route, the internal class-summary call and the parent per-Circle consent shapes. Counts only, in multiples of 5, in a fixed layout. See the TA docs/ta/bahuvani-progress-service/AGB-1080-teacher-class-view-v1.md.",
+  "definitions": {
+    "ClassCountFrom": {
+      "title": "ClassCountFrom",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200,
+      "multipleOf": 5,
+      "description": "AGB-1080 (D6): a count ROUNDED DOWN to a multiple of 5 (\"10\" means \"10 to 14\"). 0 means \"fewer than 5\" and is shown the same for a true 0 and a true 4. Every shown number is a multiple of the step, so no sum or difference of shown numbers can pin down fewer than 5 children."
+    },
+    "ClassBandName": {
+      "title": "ClassBandName",
+      "type": "string",
+      "enum": [
+        "not-started",
+        "working-on-it",
+        "secure"
+      ],
+      "description": "The fixed three bands: not-started = ladder step 0, working-on-it = steps 1 to 3, secure = steps 4 to 6."
+    },
+    "ClassCauseName": {
+      "title": "ClassCauseName",
+      "type": "string",
+      "enum": [
+        "missing-foundation",
+        "misconception",
+        "gap",
+        "words-without-meaning",
+        "language-barrier",
+        "forgot"
+      ],
+      "description": "The six causes a teacher may see, in this fixed order: WeakSpotCause (learning-event.schema.json) minus rushed-or-peeked, which is a parent-only diagnostic (D5)."
+    },
+    "ClassBand": {
+      "title": "ClassBand",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "band",
+        "countFrom"
+      ],
+      "properties": {
+        "band": {
+          "$ref": "#/definitions/ClassBandName"
+        },
+        "countFrom": {
+          "$ref": "#/definitions/ClassCountFrom"
+        }
+      }
+    },
+    "ClassCause": {
+      "title": "ClassCause",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cause",
+        "countFrom"
+      ],
+      "properties": {
+        "cause": {
+          "$ref": "#/definitions/ClassCauseName"
+        },
+        "countFrom": {
+          "$ref": "#/definitions/ClassCountFrom"
+        }
+      }
+    },
+    "ClassViewSection": {
+      "title": "ClassViewSection",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One section of a chapter. The layout never depends on the data: always exactly the three bands in order and always the six causes in order (D6).",
+      "required": [
+        "sectionId",
+        "bands",
+        "needsHelpFrom",
+        "causes"
+      ],
+      "properties": {
+        "sectionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bands": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassBand"
+                },
+                {
+                  "properties": {
+                    "band": {
+                      "const": "not-started"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassBand"
+                },
+                {
+                  "properties": {
+                    "band": {
+                      "const": "working-on-it"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassBand"
+                },
+                {
+                  "properties": {
+                    "band": {
+                      "const": "secure"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "additionalItems": false
+        },
+        "needsHelpFrom": {
+          "$ref": "#/definitions/ClassCountFrom"
+        },
+        "causes": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassCause"
+                },
+                {
+                  "properties": {
+                    "cause": {
+                      "const": "missing-foundation"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassCause"
+                },
+                {
+                  "properties": {
+                    "cause": {
+                      "const": "misconception"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassCause"
+                },
+                {
+                  "properties": {
+                    "cause": {
+                      "const": "gap"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassCause"
+                },
+                {
+                  "properties": {
+                    "cause": {
+                      "const": "words-without-meaning"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassCause"
+                },
+                {
+                  "properties": {
+                    "cause": {
+                      "const": "language-barrier"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassCause"
+                },
+                {
+                  "properties": {
+                    "cause": {
+                      "const": "forgot"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "additionalItems": false
+        }
+      }
+    },
+    "ClassViewChapter": {
+      "title": "ClassViewChapter",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "knowledgeId",
+        "sections"
+      ],
+      "properties": {
+        "knowledgeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassViewSection"
+          }
+        }
+      }
+    },
+    "ClassViewTopic": {
+      "title": "ClassViewTopic",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A section that needs another look. needsHelpFrom is at least 5 here (a topic is listed only when its true count reaches the step).",
+      "required": [
+        "knowledgeId",
+        "sectionId",
+        "needsHelpFrom",
+        "causes",
+        "classTipKey"
+      ],
+      "properties": {
+        "knowledgeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sectionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "needsHelpFrom": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ClassCountFrom"
+            },
+            {
+              "minimum": 5
+            }
+          ]
+        },
+        "causes": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassCause"
+                },
+                {
+                  "properties": {
+                    "cause": {
+                      "const": "missing-foundation"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassCause"
+                },
+                {
+                  "properties": {
+                    "cause": {
+                      "const": "misconception"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassCause"
+                },
+                {
+                  "properties": {
+                    "cause": {
+                      "const": "gap"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassCause"
+                },
+                {
+                  "properties": {
+                    "cause": {
+                      "const": "words-without-meaning"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassCause"
+                },
+                {
+                  "properties": {
+                    "cause": {
+                      "const": "language-barrier"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ClassCause"
+                },
+                {
+                  "properties": {
+                    "cause": {
+                      "const": "forgot"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "additionalItems": false
+        },
+        "classTipKey": {
+          "type": "string",
+          "pattern": "^classview\\.tip\\.[a-z][a-z-]*$",
+          "description": "An i18n key the app translates, never a sentence."
+        }
+      }
+    },
+    "ClassViewReady": {
+      "title": "ClassViewReady",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "circleId",
+        "state",
+        "minGroup",
+        "childrenFrom",
+        "chapters",
+        "topics",
+        "rulesVersion",
+        "asOf"
+      ],
+      "properties": {
+        "circleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "const": "ready"
+        },
+        "minGroup": {
+          "type": "integer",
+          "minimum": 5
+        },
+        "childrenFrom": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ClassCountFrom"
+            },
+            {
+              "minimum": 5
+            }
+          ]
+        },
+        "chapters": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/definitions/ClassViewChapter"
+          }
+        },
+        "topics": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/definitions/ClassViewTopic"
+          }
+        },
+        "rulesVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asOf": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Rounded to the minute."
+        }
+      }
+    },
+    "ClassViewTooFew": {
+      "title": "ClassViewTooFew",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Fewer than minGroup children are countable: no numbers at all (D6 rule 1).",
+      "required": [
+        "circleId",
+        "state",
+        "minGroup",
+        "rulesVersion",
+        "asOf"
+      ],
+      "properties": {
+        "circleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "const": "not-enough-shared"
+        },
+        "minGroup": {
+          "type": "integer",
+          "minimum": 5
+        },
+        "rulesVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asOf": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "ClassViewResponse": {
+      "title": "ClassViewResponse",
+      "description": "AGB-1080, GET /circles/{circleId}/class-view (user-management, Cache-Control: no-store). CLOSED: every object has additionalProperties false and a test fails when any key appears that the TA did not approve. \"unavailable\" is an error (CLASS_VIEW_UNAVAILABLE, 503), never a state with data. Sections and chapters carry ids only; the app resolves titles from content. No id, name or per-child value is ever in this answer.",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/ClassViewReady"
+        },
+        {
+          "$ref": "#/definitions/ClassViewTooFew"
+        }
+      ]
+    },
+    "ClassSummaryRequest": {
+      "title": "ClassSummaryRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "AGB-1080, POST /api/v1/progress/internal/class-summary (UMS to the progress service only, signed; denied at the gateway). Strict: extra fields refused. More than 200 ids is refused (422), never truncated. minGroup can only be raised by the service, never lowered below 5.",
+      "required": [
+        "profileIds",
+        "knowledgeIds",
+        "minGroup"
+      ],
+      "properties": {
+        "profileIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "knowledgeIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "minGroup": {
+          "type": "integer",
+          "minimum": 3
+        }
+      }
+    },
+    "ClassSummaryReady": {
+      "title": "ClassSummaryReady",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "childrenFrom",
+        "chapters",
+        "topics",
+        "rulesVersion"
+      ],
+      "properties": {
+        "state": {
+          "const": "ready"
+        },
+        "childrenFrom": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ClassCountFrom"
+            },
+            {
+              "minimum": 5
+            }
+          ]
+        },
+        "chapters": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/definitions/ClassViewChapter"
+          }
+        },
+        "topics": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/definitions/ClassViewTopic"
+          }
+        },
+        "rulesVersion": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ClassSummaryTooFew": {
+      "title": "ClassSummaryTooFew",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "rulesVersion"
+      ],
+      "properties": {
+        "state": {
+          "const": "not-enough-shared"
+        },
+        "rulesVersion": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ClassSummaryResponse": {
+      "title": "ClassSummaryResponse",
+      "description": "AGB-1080, the internal answer: counts only, after the minimum group and rounding rules. No id, name or per-child value. UMS adds circleId, minGroup and asOf to make a ClassViewResponse.",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/ClassSummaryReady"
+        },
+        {
+          "$ref": "#/definitions/ClassSummaryTooFew"
+        }
+      ]
+    },
+    "CircleSharingItem": {
+      "title": "CircleSharingItem",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "circleId",
+        "name",
+        "classSummary"
+      ],
+      "properties": {
+        "circleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "classSummary": {
+          "type": "boolean",
+          "description": "True when this parent has switched class totals on for this Circle (counts after 7 days)."
+        }
+      }
+    },
+    "CircleSharingList": {
+      "title": "CircleSharingList",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "AGB-1080, GET /guardians/me/students/{studentId}/class-summary/circles and the answer to the PUTs. Only eligible Circles are listed.",
+      "required": [
+        "circles"
+      ],
+      "properties": {
+        "circles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CircleSharingItem"
+          }
+        }
+      }
+    },
+    "SetClassSummaryRequest": {
+      "title": "SetClassSummaryRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "AGB-1080, PUT /guardians/me/students/{studentId}/circles/{circleId}/class-summary. Parent only, behind the PIN. The answer is a CircleSharingList.",
+      "required": [
+        "enabled",
+        "pin"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "pin": {
+          "type": "string",
+          "pattern": "^[0-9]{4,6}$",
+          "description": "The parent PIN, 4 to 6 digits."
+        }
+      }
+    },
+    "StopClassSummaryRequest": {
+      "title": "StopClassSummaryRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "AGB-1080, PUT /guardians/me/students/{studentId}/class-summary: stop all class counts for this child in every Circle at once. enabled is always false. The answer is a CircleSharingList.",
+      "required": [
+        "enabled",
+        "pin"
+      ],
+      "properties": {
+        "enabled": {
+          "const": false
+        },
+        "pin": {
+          "type": "string",
+          "pattern": "^[0-9]{4,6}$"
+        }
+      }
+    },
+    "MyCircleClassView": {
+      "title": "MyCircleClassView",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "AGB-1080: the optional `classView` property the \"my Circles\" read gains per Circle, so the app can hide the entry point without a probe call. There is no MyCircle definition in this package; the user-management service adds this object next to its own Circle shape.",
+      "required": [
+        "available"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
