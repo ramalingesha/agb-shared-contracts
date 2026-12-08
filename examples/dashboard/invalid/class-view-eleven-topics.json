@@ -1,0 +1,501 @@
+{
+  "circleId": "c0a8012e-5d1b-4f6a-b8a1-6a2f0c9e7d41",
+  "state": "ready",
+  "minGroup": 5,
+  "childrenFrom": 15,
+  "chapters": [
+    {
+      "knowledgeId": "c4-science-its-all-a-cycle",
+      "sections": [
+        {
+          "sectionId": "s1",
+          "bands": [
+            {
+              "band": "not-started",
+              "countFrom": 0
+            },
+            {
+              "band": "working-on-it",
+              "countFrom": 5
+            },
+            {
+              "band": "secure",
+              "countFrom": 10
+            }
+          ],
+          "needsHelpFrom": 0,
+          "causes": [
+            {
+              "cause": "missing-foundation",
+              "countFrom": 0
+            },
+            {
+              "cause": "misconception",
+              "countFrom": 0
+            },
+            {
+              "cause": "gap",
+              "countFrom": 0
+            },
+            {
+              "cause": "words-without-meaning",
+              "countFrom": 0
+            },
+            {
+              "cause": "language-barrier",
+              "countFrom": 0
+            },
+            {
+              "cause": "forgot",
+              "countFrom": 0
+            }
+          ]
+        },
+        {
+          "sectionId": "s2",
+          "bands": [
+            {
+              "band": "not-started",
+              "countFrom": 5
+            },
+            {
+              "band": "working-on-it",
+              "countFrom": 5
+            },
+            {
+              "band": "secure",
+              "countFrom": 5
+            }
+          ],
+          "needsHelpFrom": 5,
+          "causes": [
+            {
+              "cause": "missing-foundation",
+              "countFrom": 0
+            },
+            {
+              "cause": "misconception",
+              "countFrom": 5
+            },
+            {
+              "cause": "gap",
+              "countFrom": 0
+            },
+            {
+              "cause": "words-without-meaning",
+              "countFrom": 0
+            },
+            {
+              "cause": "language-barrier",
+              "countFrom": 0
+            },
+            {
+              "cause": "forgot",
+              "countFrom": 0
+            }
+          ]
+        },
+        {
+          "sectionId": "s3",
+          "bands": [
+            {
+              "band": "not-started",
+              "countFrom": 5
+            },
+            {
+              "band": "working-on-it",
+              "countFrom": 10
+            },
+            {
+              "band": "secure",
+              "countFrom": 0
+            }
+          ],
+          "needsHelpFrom": 5,
+          "causes": [
+            {
+              "cause": "missing-foundation",
+              "countFrom": 0
+            },
+            {
+              "cause": "misconception",
+              "countFrom": 5
+            },
+            {
+              "cause": "gap",
+              "countFrom": 0
+            },
+            {
+              "cause": "words-without-meaning",
+              "countFrom": 0
+            },
+            {
+              "cause": "language-barrier",
+              "countFrom": 0
+            },
+            {
+              "cause": "forgot",
+              "countFrom": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "knowledgeId": "c4-science-its-all-a-cycle",
+      "sectionId": "s2",
+      "needsHelpFrom": 5,
+      "causes": [
+        {
+          "cause": "missing-foundation",
+          "countFrom": 0
+        },
+        {
+          "cause": "misconception",
+          "countFrom": 5
+        },
+        {
+          "cause": "gap",
+          "countFrom": 0
+        },
+        {
+          "cause": "words-without-meaning",
+          "countFrom": 0
+        },
+        {
+          "cause": "language-barrier",
+          "countFrom": 0
+        },
+        {
+          "cause": "forgot",
+          "countFrom": 0
+        }
+      ],
+      "classTipKey": "classview.tip.misconception"
+    },
+    {
+      "knowledgeId": "c4-science-its-all-a-cycle",
+      "sectionId": "s2",
+      "needsHelpFrom": 5,
+      "causes": [
+        {
+          "cause": "missing-foundation",
+          "countFrom": 0
+        },
+        {
+          "cause": "misconception",
+          "countFrom": 5
+        },
+        {
+          "cause": "gap",
+          "countFrom": 0
+        },
+        {
+          "cause": "words-without-meaning",
+          "countFrom": 0
+        },
+        {
+          "cause": "language-barrier",
+          "countFrom": 0
+        },
+        {
+          "cause": "forgot",
+          "countFrom": 0
+        }
+      ],
+      "classTipKey": "classview.tip.misconception"
+    },
+    {
+      "knowledgeId": "c4-science-its-all-a-cycle",
+      "sectionId": "s2",
+      "needsHelpFrom": 5,
+      "causes": [
+        {
+          "cause": "missing-foundation",
+          "countFrom": 0
+        },
+        {
+          "cause": "misconception",
+          "countFrom": 5
+        },
+        {
+          "cause": "gap",
+          "countFrom": 0
+        },
+        {
+          "cause": "words-without-meaning",
+          "countFrom": 0
+        },
+        {
+          "cause": "language-barrier",
+          "countFrom": 0
+        },
+        {
+          "cause": "forgot",
+          "countFrom": 0
+        }
+      ],
+      "classTipKey": "classview.tip.misconception"
+    },
+    {
+      "knowledgeId": "c4-science-its-all-a-cycle",
+      "sectionId": "s2",
+      "needsHelpFrom": 5,
+      "causes": [
+        {
+          "cause": "missing-foundation",
+          "countFrom": 0
+        },
+        {
+          "cause": "misconception",
+          "countFrom": 5
+        },
+        {
+          "cause": "gap",
+          "countFrom": 0
+        },
+        {
+          "cause": "words-without-meaning",
+          "countFrom": 0
+        },
+        {
+          "cause": "language-barrier",
+          "countFrom": 0
+        },
+        {
+          "cause": "forgot",
+          "countFrom": 0
+        }
+      ],
+      "classTipKey": "classview.tip.misconception"
+    },
+    {
+      "knowledgeId": "c4-science-its-all-a-cycle",
+      "sectionId": "s2",
+      "needsHelpFrom": 5,
+      "causes": [
+        {
+          "cause": "missing-foundation",
+          "countFrom": 0
+        },
+        {
+          "cause": "misconception",
+          "countFrom": 5
+        },
+        {
+          "cause": "gap",
+          "countFrom": 0
+        },
+        {
+          "cause": "words-without-meaning",
+          "countFrom": 0
+        },
+        {
+          "cause": "language-barrier",
+          "countFrom": 0
+        },
+        {
+          "cause": "forgot",
+          "countFrom": 0
+        }
+      ],
+      "classTipKey": "classview.tip.misconception"
+    },
+    {
+      "knowledgeId": "c4-science-its-all-a-cycle",
+      "sectionId": "s2",
+      "needsHelpFrom": 5,
+      "causes": [
+        {
+          "cause": "missing-foundation",
+          "countFrom": 0
+        },
+        {
+          "cause": "misconception",
+          "countFrom": 5
+        },
+        {
+          "cause": "gap",
+          "countFrom": 0
+        },
+        {
+          "cause": "words-without-meaning",
+          "countFrom": 0
+        },
+        {
+          "cause": "language-barrier",
+          "countFrom": 0
+        },
+        {
+          "cause": "forgot",
+          "countFrom": 0
+        }
+      ],
+      "classTipKey": "classview.tip.misconception"
+    },
+    {
+      "knowledgeId": "c4-science-its-all-a-cycle",
+      "sectionId": "s2",
+      "needsHelpFrom": 5,
+      "causes": [
+        {
+          "cause": "missing-foundation",
+          "countFrom": 0
+        },
+        {
+          "cause": "misconception",
+          "countFrom": 5
+        },
+        {
+          "cause": "gap",
+          "countFrom": 0
+        },
+        {
+          "cause": "words-without-meaning",
+          "countFrom": 0
+        },
+        {
+          "cause": "language-barrier",
+          "countFrom": 0
+        },
+        {
+          "cause": "forgot",
+          "countFrom": 0
+        }
+      ],
+      "classTipKey": "classview.tip.misconception"
+    },
+    {
+      "knowledgeId": "c4-science-its-all-a-cycle",
+      "sectionId": "s2",
+      "needsHelpFrom": 5,
+      "causes": [
+        {
+          "cause": "missing-foundation",
+          "countFrom": 0
+        },
+        {
+          "cause": "misconception",
+          "countFrom": 5
+        },
+        {
+          "cause": "gap",
+          "countFrom": 0
+        },
+        {
+          "cause": "words-without-meaning",
+          "countFrom": 0
+        },
+        {
+          "cause": "language-barrier",
+          "countFrom": 0
+        },
+        {
+          "cause": "forgot",
+          "countFrom": 0
+        }
+      ],
+      "classTipKey": "classview.tip.misconception"
+    },
+    {
+      "knowledgeId": "c4-science-its-all-a-cycle",
+      "sectionId": "s2",
+      "needsHelpFrom": 5,
+      "causes": [
+        {
+          "cause": "missing-foundation",
+          "countFrom": 0
+        },
+        {
+          "cause": "misconception",
+          "countFrom": 5
+        },
+        {
+          "cause": "gap",
+          "countFrom": 0
+        },
+        {
+          "cause": "words-without-meaning",
+          "countFrom": 0
+        },
+        {
+          "cause": "language-barrier",
+          "countFrom": 0
+        },
+        {
+          "cause": "forgot",
+          "countFrom": 0
+        }
+      ],
+      "classTipKey": "classview.tip.misconception"
+    },
+    {
+      "knowledgeId": "c4-science-its-all-a-cycle",
+      "sectionId": "s2",
+      "needsHelpFrom": 5,
+      "causes": [
+        {
+          "cause": "missing-foundation",
+          "countFrom": 0
+        },
+        {
+          "cause": "misconception",
+          "countFrom": 5
+        },
+        {
+          "cause": "gap",
+          "countFrom": 0
+        },
+        {
+          "cause": "words-without-meaning",
+          "countFrom": 0
+        },
+        {
+          "cause": "language-barrier",
+          "countFrom": 0
+        },
+        {
+          "cause": "forgot",
+          "countFrom": 0
+        }
+      ],
+      "classTipKey": "classview.tip.misconception"
+    },
+    {
+      "knowledgeId": "c4-science-its-all-a-cycle",
+      "sectionId": "s2",
+      "needsHelpFrom": 5,
+      "causes": [
+        {
+          "cause": "missing-foundation",
+          "countFrom": 0
+        },
+        {
+          "cause": "misconception",
+          "countFrom": 5
+        },
+        {
+          "cause": "gap",
+          "countFrom": 0
+        },
+        {
+          "cause": "words-without-meaning",
+          "countFrom": 0
+        },
+        {
+          "cause": "language-barrier",
+          "countFrom": 0
+        },
+        {
+          "cause": "forgot",
+          "countFrom": 0
+        }
+      ],
+      "classTipKey": "classview.tip.misconception"
+    }
+  ],
+  "rulesVersion": "understanding-v1.2",
+  "asOf": "2026-12-08T10:00:00Z"
+}

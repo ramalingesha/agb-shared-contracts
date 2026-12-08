@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.38.0] - 2026-12-08
+
+### Added (AGB-1080, teacher class view, PR A; strictly additive: one new schema file with fifteen definitions and two appended error codes; no existing schema, example or `required` list changes)
+
+- New `schemas/dashboard/class-view.schema.json` (closed: `additionalProperties: false` on every object; a test pins the exact key list, so a new key fails): **`ClassViewResponse`** (`GET /circles/{circleId}/class-view`; either `ClassViewReady` or `ClassViewTooFew`, which carries no numbers), `ClassViewChapter`, `ClassViewSection`, `ClassViewTopic` (at most 10), `ClassBand` (always the three bands `not-started`, `working-on-it`, `secure`, in this order), `ClassCause` (always the six causes in the fixed order: `WeakSpotCause` minus `rushed-or-peeked`), `ClassCountFrom` (integer 0 to 200, multiple of 5; 0 = "fewer than 5"), `ClassBandName`, `ClassCauseName`; the internal call **`ClassSummaryRequest`** (`profileIds` 1 to 200, `knowledgeIds` 1 to 40, `minGroup` at least 5 (the code floor of D6)) and **`ClassSummaryResponse`** (`ClassSummaryReady` or `ClassSummaryTooFew`; counts only); the parent per-Circle consent shapes **`CircleSharingList`**, `CircleSharingItem`, **`SetClassSummaryRequest`** (`{ enabled, pin }`) and `StopClassSummaryRequest` (`{ enabled: false, pin }`, the "stop all class counts" route); and `MyCircleClassView` (`{ available }`, the optional `classView` the "my Circles" read gains).
+- Bounds (review): ids are `maxLength` 128 with a safe-character pattern, `rulesVersion` 32, Circle `name` 200, at most 100 sections per chapter, `asOf` must be minute precision (`:00Z`, no fraction; a precise time would be a differencing signal), `ClassSummaryRequest.minGroup` is at least 5 (D6 floor). `classTipKey` stays a pattern (`classview.tip.<name>`) because the TA fixes no key list; topic uniqueness by (knowledgeId, sectionId) cannot be expressed in draft-07 and is documented on `ClassViewTopic`.
+- `schemas/dashboard/dashboard-errors.json`: **`CLASS_VIEW_UNAVAILABLE`** (503) and **`CLASS_TOO_LARGE`** (409), appended. Every access refusal is a plain 404 with no code, on purpose.
+- Examples `class-view-response`, `class-view-response-not-enough-shared`, `class-summary-request`, `class-summary-response`, `class-summary-response-not-enough-shared`, `circle-sharing-list`, `set-class-summary-request`, `stop-class-summary-request`, `my-circle-class-view`; nine invalid examples in `examples/dashboard/invalid/`; tests in `scripts/validate-dashboard-schemas.js` (closed-schema key allow-list, fixed order, multiples of 5, the additive comparison against the `v2.37.0` tag); generated `types/dashboard/index.d.ts`.
+- Why: a Circle teacher sees class counts per chapter and section and the topics that need help, only for children whose parent consented per Circle, never one child's details (G25, D136 to D139).
+- **Not published and not tagged**: publish by hand with the owner's OK, then bump `^2.38.0` in user-management, the progress service and the app. If 2.36.0 or 2.37.0 is still unpublished, the owner publishes in order.
+
 ## [2.37.0] - 2026-12-07
 
 ### Added (AGB-1244, a parent enrols the child in a Circle; strictly additive: six new definitions; nothing removed, renamed or narrowed, no existing `required` list changes)

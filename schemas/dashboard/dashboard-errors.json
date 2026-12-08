@@ -101,6 +101,16 @@
       "code": "SAVED_IDEAS_LIMIT",
       "httpStatus": 409,
       "description": "Per event (2.29.0): a `saved-idea` save of a new idea beyond 500 live saved ideas. Permanent: the event is not stored and the learner is told."
+    },
+    {
+      "code": "CLASS_VIEW_UNAVAILABLE",
+      "httpStatus": 503,
+      "description": "Class view (2.38.0, AGB-1080): the progress service did not answer in time or answered an error, or a parent withdrew consent while the answer was built. No data is returned; the teacher can retry."
+    },
+    {
+      "code": "CLASS_TOO_LARGE",
+      "httpStatus": 409,
+      "description": "Class view (2.38.0, AGB-1080): the teacher's scope has more than 200 children. No data is returned and the list is never cut."
     }
   ]
 }

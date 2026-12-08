@@ -5,6 +5,27 @@
  */
 
 /**
+ * The fixed three bands: not-started = ladder step 0, working-on-it = steps 1 to 3, secure = steps 4 to 6.
+ */
+export type ClassBandName = 'not-started' | 'working-on-it' | 'secure';
+/**
+ * AGB-1080 (D6): a count ROUNDED DOWN to a multiple of 5 ("10" means "10 to 14"). 0 means "fewer than 5" and is shown the same for a true 0 and a true 4. Every shown number is a multiple of the step, so no sum or difference of shown numbers can pin down fewer than 5 children.
+ */
+export type ClassCountFrom = number;
+/**
+ * The six causes a teacher may see, in this fixed order: WeakSpotCause (learning-event.schema.json) minus rushed-or-peeked, which is a parent-only diagnostic (D5).
+ */
+export type ClassCauseName =
+  'missing-foundation' | 'misconception' | 'gap' | 'words-without-meaning' | 'language-barrier' | 'forgot';
+/**
+ * AGB-1080, the internal answer: counts only, after the minimum group and rounding rules. No id, name or per-child value. UMS adds circleId, minGroup and asOf to make a ClassViewResponse.
+ */
+export type ClassSummaryResponse = ClassSummaryReady | ClassSummaryTooFew;
+/**
+ * AGB-1080, GET /circles/{circleId}/class-view (user-management, Cache-Control: no-store). CLOSED: every object has additionalProperties false and a test fails when any key appears that the TA did not approve. "unavailable" is an error (CLASS_VIEW_UNAVAILABLE, 503), never a state with data. Sections and chapters carry ids only; the app resolves titles from content. No id, name or per-child value is ever in this answer.
+ */
+export type ClassViewResponse = ClassViewReady | ClassViewTooFew;
+/**
  * An ISO 8601 date-time with an offset.
  */
 export type DashboardTime = string;
@@ -313,6 +334,26 @@ export type UnderstandingStep = number;
 export type ProfileKind = 'adult' | 'student';
 
 export interface DashboardContracts {
+  CircleSharingItem?: CircleSharingItem;
+  CircleSharingList?: CircleSharingList;
+  ClassBand?: ClassBand;
+  ClassBandName?: ClassBandName;
+  ClassCause?: ClassCause;
+  ClassCauseName?: ClassCauseName;
+  ClassCountFrom?: ClassCountFrom;
+  ClassSummaryReady?: ClassSummaryReady;
+  ClassSummaryRequest?: ClassSummaryRequest;
+  ClassSummaryResponse?: ClassSummaryResponse;
+  ClassSummaryTooFew?: ClassSummaryTooFew;
+  ClassViewChapter?: ClassViewChapter;
+  ClassViewReady?: ClassViewReady;
+  ClassViewResponse?: ClassViewResponse;
+  ClassViewSection?: ClassViewSection;
+  ClassViewTooFew?: ClassViewTooFew;
+  ClassViewTopic?: ClassViewTopic;
+  MyCircleClassView?: MyCircleClassView;
+  SetClassSummaryRequest?: SetClassSummaryRequest;
+  StopClassSummaryRequest?: StopClassSummaryRequest;
   ClaimCodeResponse?: ClaimCodeResponse;
   ClaimStudentRequest?: ClaimStudentRequest;
   ClaimableStudentsResponse?: ClaimableStudentsResponse;
@@ -428,6 +469,293 @@ export interface DashboardContracts {
   UnderstandingStep?: UnderstandingStep;
   ProfileKind?: ProfileKind;
   ProfileTokenClaims?: ProfileTokenClaims;
+}
+export interface CircleSharingItem {
+  circleId: string;
+  name: string;
+  /**
+   * True when this parent has switched class totals on for this Circle (counts after 7 days).
+   */
+  classSummary: boolean;
+}
+/**
+ * AGB-1080, GET /guardians/me/students/{studentId}/class-summary/circles and the answer to the PUTs. Only eligible Circles are listed.
+ */
+export interface CircleSharingList {
+  circles: CircleSharingItem[];
+}
+export interface ClassBand {
+  band: ClassBandName;
+  countFrom: ClassCountFrom;
+}
+export interface ClassCause {
+  cause: ClassCauseName;
+  countFrom: ClassCountFrom;
+}
+export interface ClassSummaryReady {
+  state: 'ready';
+  childrenFrom: ClassCountFrom & {
+    [k: string]: unknown;
+  };
+  /**
+   * @maxItems 40
+   */
+  chapters: ClassViewChapter[];
+  /**
+   * @maxItems 10
+   */
+  topics:
+    | []
+    | [ClassViewTopic]
+    | [ClassViewTopic, ClassViewTopic]
+    | [ClassViewTopic, ClassViewTopic, ClassViewTopic]
+    | [ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic]
+    | [ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic]
+    | [ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic]
+    | [ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic]
+    | [
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic
+      ]
+    | [
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic
+      ]
+    | [
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic
+      ];
+  rulesVersion: string;
+}
+export interface ClassViewChapter {
+  knowledgeId: string;
+  /**
+   * @maxItems 100
+   */
+  sections: ClassViewSection[];
+}
+/**
+ * One section of a chapter. The layout never depends on the data: always exactly the three bands in order and always the six causes in order (D6).
+ */
+export interface ClassViewSection {
+  sectionId: string;
+  /**
+   * @minItems 3
+   * @maxItems 3
+   */
+  bands: [
+    ClassBand & {
+      band?: 'not-started';
+    },
+    ClassBand & {
+      band?: 'working-on-it';
+    },
+    ClassBand & {
+      band?: 'secure';
+    }
+  ];
+  needsHelpFrom: ClassCountFrom;
+  /**
+   * @minItems 6
+   * @maxItems 6
+   */
+  causes: [
+    ClassCause & {
+      cause?: 'missing-foundation';
+    },
+    ClassCause & {
+      cause?: 'misconception';
+    },
+    ClassCause & {
+      cause?: 'gap';
+    },
+    ClassCause & {
+      cause?: 'words-without-meaning';
+    },
+    ClassCause & {
+      cause?: 'language-barrier';
+    },
+    ClassCause & {
+      cause?: 'forgot';
+    }
+  ];
+}
+/**
+ * A section that needs another look. Each (knowledgeId, sectionId) pair appears at most once in a topics list (JSON Schema draft-07 cannot express uniqueness on two properties, so producers must guarantee it; a test checks the examples). needsHelpFrom is at least 5 here (a topic is listed only when its true count reaches the step).
+ */
+export interface ClassViewTopic {
+  knowledgeId: string;
+  sectionId: string;
+  needsHelpFrom: ClassCountFrom & {
+    [k: string]: unknown;
+  };
+  /**
+   * @minItems 6
+   * @maxItems 6
+   */
+  causes: [
+    ClassCause & {
+      cause?: 'missing-foundation';
+    },
+    ClassCause & {
+      cause?: 'misconception';
+    },
+    ClassCause & {
+      cause?: 'gap';
+    },
+    ClassCause & {
+      cause?: 'words-without-meaning';
+    },
+    ClassCause & {
+      cause?: 'language-barrier';
+    },
+    ClassCause & {
+      cause?: 'forgot';
+    }
+  ];
+  /**
+   * An i18n key the app translates, never a sentence.
+   */
+  classTipKey: string;
+}
+/**
+ * AGB-1080, POST /api/v1/progress/internal/class-summary (UMS to the progress service only, signed; denied at the gateway). Strict: extra fields refused. More than 200 ids is refused (422), never truncated. minGroup has a code floor of 5 (D6): the service can raise it, never lower it below 5.
+ */
+export interface ClassSummaryRequest {
+  /**
+   * @minItems 1
+   * @maxItems 200
+   */
+  profileIds: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 40
+   */
+  knowledgeIds: [string, ...string[]];
+  minGroup: number;
+}
+export interface ClassSummaryTooFew {
+  state: 'not-enough-shared';
+  rulesVersion: string;
+}
+export interface ClassViewReady {
+  circleId: string;
+  state: 'ready';
+  minGroup: number;
+  childrenFrom: ClassCountFrom & {
+    [k: string]: unknown;
+  };
+  /**
+   * @maxItems 40
+   */
+  chapters: ClassViewChapter[];
+  /**
+   * @maxItems 10
+   */
+  topics:
+    | []
+    | [ClassViewTopic]
+    | [ClassViewTopic, ClassViewTopic]
+    | [ClassViewTopic, ClassViewTopic, ClassViewTopic]
+    | [ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic]
+    | [ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic]
+    | [ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic]
+    | [ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic, ClassViewTopic]
+    | [
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic
+      ]
+    | [
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic
+      ]
+    | [
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic,
+        ClassViewTopic
+      ];
+  rulesVersion: string;
+  /**
+   * Rounded to the minute: seconds are 00 and there is no fraction (a precise time would be a differencing signal).
+   */
+  asOf: string;
+}
+/**
+ * Fewer than minGroup children are countable: no numbers at all (D6 rule 1).
+ */
+export interface ClassViewTooFew {
+  circleId: string;
+  state: 'not-enough-shared';
+  minGroup: number;
+  rulesVersion: string;
+  /**
+   * Rounded to the minute: seconds are 00 and there is no fraction (a precise time would be a differencing signal).
+   */
+  asOf: string;
+}
+/**
+ * AGB-1080: the optional `classView` property the "my Circles" read gains per Circle, so the app can hide the entry point without a probe call. There is no MyCircle definition in this package; the user-management service adds this object next to its own Circle shape.
+ */
+export interface MyCircleClassView {
+  available: boolean;
+}
+/**
+ * AGB-1080, PUT /guardians/me/students/{studentId}/circles/{circleId}/class-summary. Parent only, behind the PIN. The answer is a CircleSharingList.
+ */
+export interface SetClassSummaryRequest {
+  enabled: boolean;
+  /**
+   * The parent PIN, 4 to 6 digits.
+   */
+  pin: string;
+}
+/**
+ * AGB-1080, PUT /guardians/me/students/{studentId}/class-summary: stop all class counts for this child in every Circle at once. enabled is always false. The answer is a CircleSharingList.
+ */
+export interface StopClassSummaryRequest {
+  enabled: false;
+  pin: string;
 }
 /**
  * A one-time claim code, shown once; the Circle admin or a teacher hands it to the parent.
