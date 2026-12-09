@@ -1,6 +1,6 @@
 {
   "name": "Kavi",
-  "ageBand": "8-10",
+  "ageBand": "under13",
   "language": "kn",
   "avatar": "owl",
   "consent": {
@@ -10,5 +10,6 @@
       "learning-events"
     ]
   },
-  "ageBandGuardian": "under13"
+  "ageBandGuardian": "under13",
+  "ageGroup": "8-10"
 }
