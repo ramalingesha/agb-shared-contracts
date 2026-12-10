@@ -40,13 +40,21 @@ export type ClaimStudentRequest = {
  */
 export type DashboardId = string;
 /**
+ * The two age bands the user-management service stores and the guardian API uses today. Mapping from the four contract bands (`ageBand`): 5-7 -> under13, 8-10 -> under13, 11-13 -> under13 (the band can hold 13-year-olds; the consent flow treats it as under 13), 14-17 -> 13to17. The mapping is one way: a two-band value does not say which four-band value it came from. `guardianAgeBandOf` in dashboard/index.js applies it. user-management puts this value in its `ageBand` field (not in `ageBandGuardian`).
+ */
+export type GuardianAgeBand = 'under13' | '13to17';
+/**
  * The five platform languages, in presentation order.
  */
 export type DashboardLanguage = 'en' | 'kn' | 'ta' | 'te' | 'hi';
 /**
  * The two age bands the user-management service stores and the guardian API uses today. Mapping from the four contract bands (`ageBand`): 5-7 -> under13, 8-10 -> under13, 11-13 -> under13 (the band can hold 13-year-olds; the consent flow treats it as under 13), 14-17 -> 13to17. The mapping is one way: a two-band value does not say which four-band value it came from. `guardianAgeBandOf` in dashboard/index.js applies it. user-management puts this value in its `ageBand` field (not in `ageBandGuardian`).
  */
-export type GuardianAgeBand = 'under13' | '13to17';
+export type GuardianAgeBand1 = 'under13' | '13to17';
+/**
+ * The two age bands the user-management service stores and the guardian API uses today. Mapping from the four contract bands (`ageBand`): 5-7 -> under13, 8-10 -> under13, 11-13 -> under13 (the band can hold 13-year-olds; the consent flow treats it as under 13), 14-17 -> 13to17. The mapping is one way: a two-band value does not say which four-band value it came from. `guardianAgeBandOf` in dashboard/index.js applies it. user-management puts this value in its `ageBand` field (not in `ageBandGuardian`).
+ */
+export type GuardianAgeBand2 = 'under13' | '13to17';
 /**
  * How a fresh sign-in is proved before an own erase (2.23.0): password for password accounts, TOTP when MFA is on, both when both exist, a one-time code mailed to the verified address for social-only accounts with neither.
  */
@@ -791,11 +799,11 @@ export interface CreateFamilyCodeRequest {
   maxUses?: number;
 }
 /**
- * POST /guardians/me/students: the profile and the consent in one call. `ageBandGuardian` is the same age in the two-band form user-management stores (under13 or 13to17), an optional alias next to the unchanged `ageBand`. Drift today: user-management sends and accepts the two-band value (under13 or 13to17) IN `ageBand` and does not use `ageBandGuardian`; this four-band `ageBand` and the alias are the contract's side. Convergence is tracked as a follow-up.
+ * POST /guardians/me/students: the profile and the consent in one call. `ageBand` is `under13` or `13to17` (what user-management accepts; the four-band values `5-7`, `8-10`, `11-13`, `14-17` are refused there). `ageGroup` is reserved for a finer age group and is not stored today. `ageBandGuardian` is a deprecated alias of `ageBand`.
  */
 export interface CreateStudentProfileRequest {
   name: string;
-  ageBand: '5-7' | '8-10' | '11-13' | '14-17';
+  ageBand: GuardianAgeBand;
   language: DashboardLanguage;
   avatar?: string;
   consent: {
@@ -805,19 +813,23 @@ export interface CreateStudentProfileRequest {
      */
     purposes: [string, ...string[]];
   };
-  ageBandGuardian?: GuardianAgeBand;
+  ageBandGuardian?: GuardianAgeBand1;
+  /**
+   * Reserved (AGB-1120): a finer age group for a future feature. user-management does not store or return it today; omit it. Not a replacement for `ageBand`.
+   */
+  ageGroup?: '5-7' | '8-10' | '11-13' | '14-17';
 }
 export interface CreateStudentProfileResponse {
   profile: StudentProfile;
   consentId: DashboardId;
 }
 /**
- * A student profile (a User row with kind = student). `ageBandGuardian` is the same age in the two-band form user-management stores (under13 or 13to17), an optional alias next to the unchanged `ageBand`. Drift today: user-management sends and accepts the two-band value (under13 or 13to17) IN `ageBand` and does not use `ageBandGuardian`; this four-band `ageBand` and the alias are the contract's side. Convergence is tracked as a follow-up.
+ * A student profile (a User row with kind = student). `ageBand` is the two-band value user-management stores and returns (`under13` or `13to17`; AGB-1120 converged the contract to it, see CHANGELOG 2.39.0). `ageGroup` is reserved for a finer age group and is not stored or returned today. `ageBandGuardian` is a deprecated alias of `ageBand`.
  */
 export interface StudentProfile {
   id: DashboardId;
   name: string;
-  ageBand?: '5-7' | '8-10' | '11-13' | '14-17';
+  ageBand?: GuardianAgeBand;
   language: DashboardLanguage;
   avatar?: string;
   guardianId: DashboardId;
@@ -827,7 +839,11 @@ export interface StudentProfile {
   shareWithTeachers?: boolean;
   consent?: ProfileConsent;
   createdAt?: DashboardTime;
-  ageBandGuardian?: GuardianAgeBand;
+  ageBandGuardian?: GuardianAgeBand2;
+  /**
+   * Reserved (AGB-1120): a finer age group for a future feature. user-management does not store or return it today; omit it. Not a replacement for `ageBand`.
+   */
+  ageGroup?: '5-7' | '8-10' | '11-13' | '14-17';
 }
 /**
  * Current consent for one profile (GET /guardians/me/students/{studentId}/consent).
@@ -920,14 +936,15 @@ export interface ParentGateVerifyRequest {
   deviceId: string;
 }
 /**
- * A short-lived (at most 5 minutes) parent-elevation token. See also `ParentGateVerifyResult`, what user-management answers today.
+ * @deprecated
+ * DEPRECATED (AGB-1120): no server issues this token; the elevation is held on the server. The canonical answer to POST /guardians/me/gate/verify is `ParentGateVerifyResult` (`{ ok, elevatedUntil }`). Kept only so existing imports still resolve.
  */
 export interface ParentGateVerifyResponse {
   elevationToken: string;
   expiresInSeconds: number;
 }
 /**
- * What user-management answers to POST /guardians/me/gate/verify today: `ok` and the time until which the guardian acts as the parent (5 minutes). The 2.20.0 `ParentGateVerifyResponse` (elevationToken, expiresInSeconds) is kept unchanged; apps accept either until the two are merged. See also `ParentGateVerifyResponse`.
+ * CANONICAL (AGB-1120) answer to POST /guardians/me/gate/verify: `ok` and the time until which the guardian acts as the parent (5 minutes). The elevation is kept on the server; no token is returned. The 2.20.0 `ParentGateVerifyResponse` (elevationToken, expiresInSeconds) is deprecated.
  */
 export interface ParentGateVerifyResult {
   ok: true;

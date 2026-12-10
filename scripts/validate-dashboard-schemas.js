@@ -99,6 +99,10 @@ const EXAMPLES_2_36 = {
   'set-teacher-sharing-request': ['guardian', 'SetTeacherSharingRequest'],
   'teacher-access-response': ['guardian', 'TeacherAccessResponse'],
 };
+// 2.39.0 (AGB-1120): the reserved finer age group next to the two-band `ageBand`.
+const EXAMPLES_2_39 = {
+  'student-profile-age-group': ['guardian', 'StudentProfile'],
+};
 // 2.37.0 (AGB-1244): a parent enrols the child in a Circle with a family code and the parent PIN.
 const EXAMPLES_2_37 = {
   'create-family-code-request': ['guardian', 'CreateFamilyCodeRequest'],
@@ -228,10 +232,10 @@ test('every schema compiles, declares draft-07 and every definition has a title'
 test('every listed example validates against its definition', () => {
   for (const [name, [file, def]] of Object.entries(EXAMPLES)) valid(file, def, example(name));
   for (const [name, [file, def]] of Object.entries(EXAMPLES_2_21)) valid(file, def, example(name));
-  for (const [name, [file, def]] of Object.entries({ ...EXAMPLES_2_23, ...EXAMPLES_2_25, ...EXAMPLES_2_26, ...EXAMPLES_2_27, ...EXAMPLES_2_29, ...EXAMPLES_2_36, ...EXAMPLES_2_37, ...EXAMPLES_2_38 })) valid(file, def, example(name));
+  for (const [name, [file, def]] of Object.entries({ ...EXAMPLES_2_23, ...EXAMPLES_2_25, ...EXAMPLES_2_26, ...EXAMPLES_2_27, ...EXAMPLES_2_29, ...EXAMPLES_2_36, ...EXAMPLES_2_37, ...EXAMPLES_2_38, ...EXAMPLES_2_39 })) valid(file, def, example(name));
   for (const name of NEW_EVENT_EXAMPLES_2_29) validEvent(example(name));
   for (const name of [...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23]) validEvent(example(name));
-  const listed = new Set([...Object.keys(EXAMPLES), ...Object.keys(EXAMPLES_2_21), ...Object.keys(EXAMPLES_2_23), ...Object.keys(EXAMPLES_2_25), ...Object.keys(EXAMPLES_2_26), ...Object.keys(EXAMPLES_2_27), ...Object.keys(EXAMPLES_2_29), ...Object.keys(EXAMPLES_2_36), ...Object.keys(EXAMPLES_2_37), ...Object.keys(EXAMPLES_2_38), ...NEW_EVENT_EXAMPLES_2_29, ...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23, ...KINDS_2_29.map((k) => `event-${k}`)]);
+  const listed = new Set([...Object.keys(EXAMPLES), ...Object.keys(EXAMPLES_2_21), ...Object.keys(EXAMPLES_2_23), ...Object.keys(EXAMPLES_2_25), ...Object.keys(EXAMPLES_2_26), ...Object.keys(EXAMPLES_2_27), ...Object.keys(EXAMPLES_2_29), ...Object.keys(EXAMPLES_2_36), ...Object.keys(EXAMPLES_2_37), ...Object.keys(EXAMPLES_2_38), ...Object.keys(EXAMPLES_2_39), ...NEW_EVENT_EXAMPLES_2_29, ...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23, ...KINDS_2_29.map((k) => `event-${k}`)]);
   const onDisk = jsonFiles(EXAMPLE_DIR).map((f) => f.replace(/\.json$/, ''));
   assert.deepEqual(onDisk.filter((n) => !listed.has(n)), [], 'example without a test mapping');
   assert.deepEqual([...listed].filter((n) => !onDisk.includes(n)), [], 'mapping without an example');
@@ -717,12 +721,16 @@ test('2.25.0 is purely additive against the 2.24.0 tag: guardian.schema.json dif
       assert.deepEqual(cur.required, def.required, 'the required list is unchanged');
       assert.equal(cur.additionalProperties, def.additionalProperties);
       assert.deepEqual({ ...cur, properties: 0, description: 0 }, { ...def, properties: 0, description: 0 });
+    } else if (['CreateStudentProfileRequest', 'ParentGateVerifyResponse', 'ParentGateVerifyResult'].includes(name)) {
+      continue; // 2.39.0 (AGB-1120), flagged minor: pinned precisely by the 2.39.0 allow-list test
     } else if (name === 'StudentProfile') {
-      const { shareWithTeachers, ...rest } = cur.properties;
+      // 2.39.0 (AGB-1120): ageBand narrowed, ageGroup added, ageBandGuardian deprecated (flagged minor; see the 2.39.0 allow-list test)
+      const { shareWithTeachers, ageBand, ageGroup, ageBandGuardian, ...rest } = cur.properties;
+      const { ageBand: oldBand, ageBandGuardian: oldGuardian, ...oldRest } = def.properties;
       assert.ok(shareWithTeachers, 'the optional shareWithTeachers property is present');
-      assert.deepEqual(rest, def.properties, 'StudentProfile existing properties changed');
+      assert.deepEqual(rest, oldRest, 'StudentProfile existing properties changed');
       assert.deepEqual(cur.required, def.required, 'the required list is unchanged');
-      assert.deepEqual({ ...cur, properties: 0 }, { ...def, properties: 0 });
+      assert.deepEqual({ ...cur, properties: 0, description: 0 }, { ...def, properties: 0, description: 0 });
     } else assert.deepEqual(cur, def, `${name} changed`);
   }
 });
@@ -1245,8 +1253,10 @@ test('2.38.0 is purely additive against the 2.37.0 tag: one new schema file, two
   const probe = show('schemas/dashboard/guardian.schema.json');
   if (probe === null) { assert.ok(!process.env.CI, 'v2.37.0 tag missing in CI: checkout with fetch-depth 0 or fetch tags'); console.log('       (v2.37.0 tag not present: fetch tags to run the tag comparison)'); return; }
   const oldFiles = git.execFileSync('git', ['ls-tree', '-r', '--name-only', 'v2.37.0', 'schemas/dashboard', 'examples/dashboard'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
+  // AGB-1120 (2.39.0, flagged minor) deliberately changed these files since 2.37.0; the 2.39.0 test below pins exactly how.
+  const CONVERGED_2_39 = new Set(['schemas/dashboard/guardian.schema.json', 'examples/dashboard/student-profile.json', 'examples/dashboard/create-student-profile-request.json', 'examples/dashboard/student-profile-guardian-band.json', 'examples/dashboard/create-student-profile-request-guardian-band.json', 'examples/dashboard/student-profile-share-with-teachers.json', 'examples/dashboard/invalid/student-profile-guardian-band.json']);
   for (const f of oldFiles) {
-    if (f === 'schemas/dashboard/dashboard-errors.json') continue;
+    if (f === 'schemas/dashboard/dashboard-errors.json' || CONVERGED_2_39.has(f)) continue;
     assert.equal(fs.readFileSync(path.join(ROOT, f), 'utf8'), show(f), `${f} changed since 2.37.0`);
   }
   const nowSchemas = fs.readdirSync(SCHEMA_DIR).map((f) => `schemas/dashboard/${f}`);
@@ -1270,6 +1280,77 @@ test('2.38.0 (AGB-1080): the CHANGELOG, README and docs name the new version', (
   assert.match(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'), /^2\.38\.0 \(additive, AGB-1080,/m);
   const [maj, min] = v.split('.').map(Number);
   assert.ok(maj === 2 && min >= 38, v);
+});
+
+// 2.39.0 (AGB-1120): guardian age band and PIN verify converge on what user-management ships.
+const GUARDIAN_2_39 = () => readJson(path.join(SCHEMA_DIR, 'guardian.schema.json')).definitions;
+
+test('2.39.0 (AGB-1120): profile shapes use the two bands in ageBand; the finer band is the reserved ageGroup', () => {
+  const d = GUARDIAN_2_39();
+  for (const name of ['StudentProfile', 'CreateStudentProfileRequest']) {
+    assert.deepEqual(d[name].properties.ageBand, { $ref: '#/definitions/GuardianAgeBand' }, name);
+    assert.deepEqual(d[name].properties.ageGroup.enum, ['5-7', '8-10', '11-13', '14-17'], name);
+    assert.equal(d[name].properties.ageBandGuardian.deprecated, true, name);
+  }
+  assert.deepEqual(d.CreateStudentProfileRequest.required, ['name', 'ageBand', 'language', 'consent']);
+  for (const band of ['under13', '13to17']) {
+    const p = example('student-profile'); p.ageBand = band; valid('guardian', 'StudentProfile', p);
+    const c = example('create-student-profile-request'); c.ageBand = band; valid('guardian', 'CreateStudentProfileRequest', c);
+  }
+  for (const bad of ['5-7', '8-10', '11-13', '14-17', 'under 13']) {
+    const p = example('student-profile'); p.ageBand = bad; invalid('guardian', 'StudentProfile', p, 'enum');
+    const c = example('create-student-profile-request'); c.ageBand = bad; invalid('guardian', 'CreateStudentProfileRequest', c, 'enum');
+  }
+  for (const [name, [file, def]] of Object.entries(EXAMPLES_2_39)) valid(file, def, example(name));
+  const badGroup = example('student-profile-age-group'); badGroup.ageGroup = 'under13'; invalid('guardian', 'StudentProfile', badGroup, 'enum');
+  // the deprecated alias still validates
+  valid('guardian', 'StudentProfile', example('student-profile-guardian-band'));
+  valid('guardian', 'CreateStudentProfileRequest', example('create-student-profile-request-guardian-band'));
+});
+
+test('2.39.0 (AGB-1120): verify answer is ParentGateVerifyResult; the old shape is deprecated, still valid', () => {
+  const d = GUARDIAN_2_39();
+  assert.equal(d.ParentGateVerifyResponse.deprecated, true);
+  assert.equal(d.ParentGateVerifyResult.deprecated, undefined);
+  assert.match(d.ParentGateVerifyResult.description, /^CANONICAL/);
+  valid('guardian', 'ParentGateVerifyResult', example('parent-gate-verify-result'));
+  invalid('guardian', 'ParentGateVerifyResult', example('parent-gate-verify-response'), 'required');
+  valid('guardian', 'ParentGateVerifyResponse', example('parent-gate-verify-response'));
+});
+
+test('2.39.0 (AGB-1120): against the 2.37.0 tag only the named guardian definitions changed (allow-list)', () => {
+  const git = require('node:child_process');
+  let old;
+  try { old = JSON.parse(git.execFileSync('git', ['show', 'v2.37.0:schemas/dashboard/guardian.schema.json'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })).definitions; } catch { old = null; }
+  if (old === null) { assert.ok(!process.env.CI, 'v2.37.0 tag missing in CI: checkout with fetch-depth 0 or fetch tags'); console.log('       (v2.37.0 tag not present: fetch tags to run the tag comparison)'); return; }
+  const now = GUARDIAN_2_39();
+  const ALLOWED = ['StudentProfile', 'CreateStudentProfileRequest', 'ParentGateVerifyResult', 'ParentGateVerifyResponse'];
+  for (const [name, def] of Object.entries(old)) {
+    if (ALLOWED.includes(name)) continue;
+    assert.deepEqual(now[name], def, `${name} changed since 2.37.0 (not on the AGB-1120 allow-list)`);
+  }
+  // the allowed ones change only in the named properties/annotations: nothing else is lost or newly required
+  for (const name of ['StudentProfile', 'CreateStudentProfileRequest']) {
+    assert.deepEqual(now[name].required, old[name].required, `${name}.required`);
+    assert.deepEqual(Object.keys(old[name].properties).filter((k) => !(k in now[name].properties)), [], `${name} lost a property`);
+    for (const k of Object.keys(old[name].properties)) {
+      if (k === 'ageBand' || k === 'ageBandGuardian') continue;
+      assert.deepEqual(now[name].properties[k], old[name].properties[k], `${name}.${k}`);
+    }
+  }
+  const { deprecated, description, ...restNow } = now.ParentGateVerifyResponse; const { description: _d, ...restOld } = old.ParentGateVerifyResponse;
+  assert.deepEqual(restNow, restOld);
+  assert.deepEqual({ ...now.ParentGateVerifyResult, description: '' }, { ...old.ParentGateVerifyResult, description: '' });
+});
+
+test('2.39.0 (AGB-1120): the CHANGELOG, README and docs name the new version and the flag', () => {
+  const v = require('../package.json').version;
+  const change = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
+  assert.match(change, /^## \[2\.39\.0\]/m);
+  assert.match(change, /flagged minor/i);
+  assert.match(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'), /^2\.39\.0 \(flagged minor, AGB-1120,/m);
+  const [maj, min] = v.split('.').map(Number);
+  assert.ok(maj === 2 && min >= 39, v);
 });
 
 console.log(`\nDashboard contracts: ${passed} passed, ${failures} failed`);

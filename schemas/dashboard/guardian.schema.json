@@ -50,7 +50,7 @@
       "title": "StudentProfile",
       "type": "object",
       "additionalProperties": false,
-      "description": "A student profile (a User row with kind = student). `ageBandGuardian` is the same age in the two-band form user-management stores (under13 or 13to17), an optional alias next to the unchanged `ageBand`. Drift today: user-management sends and accepts the two-band value (under13 or 13to17) IN `ageBand` and does not use `ageBandGuardian`; this four-band `ageBand` and the alias are the contract's side. Convergence is tracked as a follow-up.",
+      "description": "A student profile (a User row with kind = student). `ageBand` is the two-band value user-management stores and returns (`under13` or `13to17`; AGB-1120 converged the contract to it, see CHANGELOG 2.39.0). `ageGroup` is reserved for a finer age group and is not stored or returned today. `ageBandGuardian` is a deprecated alias of `ageBand`.",
       "required": [
         "id",
         "name",
@@ -67,13 +67,7 @@
           "maxLength": 60
         },
         "ageBand": {
-          "type": "string",
-          "enum": [
-            "5-7",
-            "8-10",
-            "11-13",
-            "14-17"
-          ]
+          "$ref": "#/definitions/GuardianAgeBand"
         },
         "language": {
           "$ref": "common.schema.json#/definitions/DashboardLanguage"
@@ -97,7 +91,19 @@
           "$ref": "common.schema.json#/definitions/DashboardTime"
         },
         "ageBandGuardian": {
-          "$ref": "#/definitions/GuardianAgeBand"
+          "$ref": "#/definitions/GuardianAgeBand",
+          "deprecated": true,
+          "description": "DEPRECATED (AGB-1120): the same value as `ageBand`; user-management never used it. Kept so existing imports still resolve."
+        },
+        "ageGroup": {
+          "type": "string",
+          "enum": [
+            "5-7",
+            "8-10",
+            "11-13",
+            "14-17"
+          ],
+          "description": "Reserved (AGB-1120): a finer age group for a future feature. user-management does not store or return it today; omit it. Not a replacement for `ageBand`."
         }
       }
     },
@@ -105,7 +111,7 @@
       "title": "CreateStudentProfileRequest",
       "type": "object",
       "additionalProperties": false,
-      "description": "POST /guardians/me/students: the profile and the consent in one call. `ageBandGuardian` is the same age in the two-band form user-management stores (under13 or 13to17), an optional alias next to the unchanged `ageBand`. Drift today: user-management sends and accepts the two-band value (under13 or 13to17) IN `ageBand` and does not use `ageBandGuardian`; this four-band `ageBand` and the alias are the contract's side. Convergence is tracked as a follow-up.",
+      "description": "POST /guardians/me/students: the profile and the consent in one call. `ageBand` is `under13` or `13to17` (what user-management accepts; the four-band values `5-7`, `8-10`, `11-13`, `14-17` are refused there). `ageGroup` is reserved for a finer age group and is not stored today. `ageBandGuardian` is a deprecated alias of `ageBand`.",
       "required": [
         "name",
         "ageBand",
@@ -119,13 +125,7 @@
           "maxLength": 60
         },
         "ageBand": {
-          "type": "string",
-          "enum": [
-            "5-7",
-            "8-10",
-            "11-13",
-            "14-17"
-          ]
+          "$ref": "#/definitions/GuardianAgeBand"
         },
         "language": {
           "$ref": "common.schema.json#/definitions/DashboardLanguage"
@@ -158,7 +158,19 @@
           }
         },
         "ageBandGuardian": {
-          "$ref": "#/definitions/GuardianAgeBand"
+          "$ref": "#/definitions/GuardianAgeBand",
+          "deprecated": true,
+          "description": "DEPRECATED (AGB-1120): the same value as `ageBand`; user-management never used it. Kept so existing imports still resolve."
+        },
+        "ageGroup": {
+          "type": "string",
+          "enum": [
+            "5-7",
+            "8-10",
+            "11-13",
+            "14-17"
+          ],
+          "description": "Reserved (AGB-1120): a finer age group for a future feature. user-management does not store or return it today; omit it. Not a replacement for `ageBand`."
         }
       }
     },
@@ -459,7 +471,7 @@
       "title": "ParentGateVerifyResponse",
       "type": "object",
       "additionalProperties": false,
-      "description": "A short-lived (at most 5 minutes) parent-elevation token. See also `ParentGateVerifyResult`, what user-management answers today.",
+      "description": "DEPRECATED (AGB-1120): no server issues this token; the elevation is held on the server. The canonical answer to POST /guardians/me/gate/verify is `ParentGateVerifyResult` (`{ ok, elevatedUntil }`). Kept only so existing imports still resolve.",
       "required": [
         "elevationToken",
         "expiresInSeconds"
@@ -474,7 +486,8 @@
           "minimum": 1,
           "maximum": 300
         }
-      }
+      },
+      "deprecated": true
     },
     "SwitchStudentResponse": {
       "title": "SwitchStudentResponse",
@@ -684,7 +697,7 @@
       "title": "ParentGateVerifyResult",
       "type": "object",
       "additionalProperties": false,
-      "description": "What user-management answers to POST /guardians/me/gate/verify today: `ok` and the time until which the guardian acts as the parent (5 minutes). The 2.20.0 `ParentGateVerifyResponse` (elevationToken, expiresInSeconds) is kept unchanged; apps accept either until the two are merged. See also `ParentGateVerifyResponse`.",
+      "description": "CANONICAL (AGB-1120) answer to POST /guardians/me/gate/verify: `ok` and the time until which the guardian acts as the parent (5 minutes). The elevation is kept on the server; no token is returned. The 2.20.0 `ParentGateVerifyResponse` (elevationToken, expiresInSeconds) is deprecated.",
       "required": [
         "ok",
         "elevatedUntil"

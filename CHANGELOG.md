@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.39.0] - 2026-12-09
+
+### Changed (AGB-1120, guardian age band and PIN verify converge on what user-management ships; **flagged minor: two published enums are narrowed**; not otherwise breaking)
+
+- **Flag, stated plainly.** `StudentProfile.ageBand` and `CreateStudentProfileRequest.ageBand` (`guardian.schema.json`) no longer accept the four values `5-7`, `8-10`, `11-13`, `14-17`; they are now `GuardianAgeBand` (`under13` | `13to17`). This narrows an enum published in 2.20.0. It is safe because user-management (the source of truth) has only ever accepted and returned the two-band value in `ageBand` (AGB-1085), the app sends and shows only the two bands, the progress service never reads an age band, and no client or server ever used the four-band value; the claim shapes (`ClaimStudentRequest`) were already two-band. The repo's tag comparison keeps an explicit allow-list for exactly these two shapes (and the verify annotations); nothing else may change.
+- New optional **`ageGroup`** (`5-7`, `8-10`, `11-13`, `14-17`) on both shapes: reserved for a finer age group when a feature needs one. user-management does not store or return it today; do not send it.
+- `ageBandGuardian` is marked `deprecated` (same value as `ageBand`, never used by user-management); the property and `guardianAgeBandOf()` stay.
+- **PIN verify**: `ParentGateVerifyResult` (`{ ok, elevatedUntil }`) is the canonical answer to `POST /guardians/me/gate/verify`; `ParentGateVerifyResponse` (`{ elevationToken, expiresInSeconds }`) is marked `deprecated`, kept (removing it would be breaking), and no server issues it.
+- Examples: `student-profile`, `create-student-profile-request`, `student-profile-share-with-teachers`, the two `*-guardian-band` examples and the invalid `student-profile-guardian-band` move to `ageBand: under13`; new `student-profile-age-group`. Tests in `scripts/validate-dashboard-schemas.js` (two-band acceptance, four-band refusal in `ageBand`, `ageGroup`, deprecated alias, verify shapes, the allow-listed tag comparison); the 2.38.0 byte-identical test skips only the files changed here; generated `types/dashboard/index.d.ts`.
+- Why: a contract-conformant client was rejected by user-management and its responses failed the contract enum (drift found in the AGB-1096 review).
+- **Not published and not tagged**: publish by hand with the owner's OK (in order, after 2.36.0 to 2.38.0 if they are still unpublished), then bump `^2.39.0` in user-management.
+
 ## [2.38.0] - 2026-12-08
 
 ### Added (AGB-1080, teacher class view, PR A; strictly additive: one new schema file with fifteen definitions and two appended error codes; no existing schema, example or `required` list changes)

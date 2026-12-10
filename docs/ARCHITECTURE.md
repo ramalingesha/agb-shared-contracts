@@ -3,7 +3,7 @@
 ## What this is
 
 A static, versioned set of language-agnostic contracts published as one npm package,
-`@ramalingesha/shared-contracts` (version 2.38.0), to GitHub Packages. It holds JSON Schema files,
+`@ramalingesha/shared-contracts` (version 2.39.0), to GitHub Packages. It holds JSON Schema files,
 JSON data tables, an error-code registry, one small runtime file (`dashboard/index.js`), generated TypeScript `.d.ts` files and examples. There
 is no runtime service, database or API. Node consumers `npm install` it; Python consumers fetch the
 raw JSON over HTTPS. Services validate against the schemas themselves.
@@ -93,7 +93,7 @@ Added in 2.7.0 (AGB-889) and extended in 2.8.0 (AGB-894/895/896) 2.9.0 (AGB-898/
 Added in 2.20.0 (AGB-1084, for the guardian profiles AGB-904 and the progress service AGB-1067), extended in 2.21.0 (AGB-1096) and 2.22.0 (AGB-1099). All later additions are optional, so earlier documents still validate.
 
 - **Token claims** (`token-claims.schema.json`): optional `profile` (`adult` | `student`), `guardian` and `consent_v`; a token without them is an adult token (`profileOf`, `isStudentToken` in `dashboard/index.js`).
-- **Guardian API** (`guardian.schema.json`): `StudentProfile`, create, update and list shapes, `ProfileConsent`, `GiveConsentRequest`, PIN set and verify, `SwitchStudentResponse`, `SwitchToParentResponse`, data export and erase results, the claim shapes, and `GuardianAgeBand` (`under13` | `13to17`, see `guardianAgeBandOf`).
+- **Guardian API** (`guardian.schema.json`): `StudentProfile`, create, update and list shapes, `ProfileConsent`, `GiveConsentRequest`, PIN set and verify, `SwitchStudentResponse`, `SwitchToParentResponse`, data export and erase results, the claim shapes, and `GuardianAgeBand` (`under13` | `13to17`, see `guardianAgeBandOf`). Since 2.39.0 `ageBand` on the profile shapes is that two-band value; a finer `ageGroup` is reserved; `ParentGateVerifyResult` is the canonical verify answer.
 - **Learning events** (`learning-event.schema.json`): `LearningEvent`, a union discriminated by `kind` with a `detail` per kind; 19 kinds since 2.29.0 (`activity-done` is for the parent actor only; `note-category` and `saved-idea`, added in 2.29.0, are student actor only and learner-only: a guardian never receives them, nor a `categoryId`; only the plain-text `categoryLabel` on a note). At most `BATCH_MAX` (50) events per intake request.
 - **Class view** (`class-view.schema.json`, 2.38.0, AGB-1080): the teacher's closed class answer (`ClassViewResponse`: fixed three bands, six causes in fixed order, counts rounded down to multiples of 5), the internal signed `ClassSummaryRequest`/`ClassSummaryResponse` between user-management and the progress service, and the parent per-Circle consent shapes. Counts only; no child id, name or note can appear (a test pins every key).
 - **Progress API** (`progress-api.schema.json`): event intake with a per-event result of `accepted`, `duplicate` or `error`, positions, changes, notes, pending reviews and the review rhythm. **Reads** (`progress-reads.schema.json`, 2.21.0): `MapResponse`, `TopicResponse`, `HomeResponse`, `MyLearningResponse`, `ExportResponse`.
