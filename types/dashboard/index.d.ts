@@ -4913,6 +4913,10 @@ export interface TeacherNoteReviewItem {
  * GET /v1/teacher-notes/review (Circle admin).
  */
 export interface TeacherNoteReviewResponse {
+  /**
+   * The current value of the Circle's approval switch (self-join Circles default to on).
+   */
+  requireApproval: boolean;
   pendingApproval: TeacherNoteReviewItem[];
   reported: TeacherNoteReviewItem[];
   formerTeachers: TeacherNoteReviewItem[];

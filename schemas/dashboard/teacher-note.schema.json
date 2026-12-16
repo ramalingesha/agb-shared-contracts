@@ -610,11 +610,16 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "requireApproval",
         "pendingApproval",
         "reported",
         "formerTeachers"
       ],
       "properties": {
+        "requireApproval": {
+          "type": "boolean",
+          "description": "The current value of the Circle's approval switch (self-join Circles default to on)."
+        },
         "pendingApproval": {
           "type": "array",
           "items": {
