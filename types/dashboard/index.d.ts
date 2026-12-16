@@ -4956,7 +4956,6 @@ export interface TeacherNoteVoiceMessage {
    * Plain-language sentence in English, ready to show. The app may show it as is.
    */
   text: string;
-  [k: string]: unknown;
 }
 export interface TeacherNoteVoiceParagraph {
   idx: number;
@@ -4980,7 +4979,6 @@ export interface TeacherNoteVoiceParagraph {
   heard?: string;
   repeatUsed?: boolean;
   textChanged?: boolean;
-  [k: string]: unknown;
 }
 /**
  * GET /v1/teacher-notes/{id}/audio, and the 200 body of complete, recheck, confirm-boundary and listened.
@@ -5005,7 +5003,6 @@ export interface TeacherNoteVoiceReport {
    * Present on the answer to complete: the take just checked.
    */
   takeId?: string;
-  [k: string]: unknown;
 }
 export interface TeacherNoteVoiceTake {
   id: string;
