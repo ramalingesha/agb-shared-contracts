@@ -49,9 +49,10 @@
         "lines",
         "audioDisabled",
         "audioSeconds",
-        "audioStorage"
+        "audioStorage",
+        "daily"
       ],
-      "description": "Which limit was hit: notes per lesson, per subject (class + subject), per Circle; characters or lines of the text; voice not in the plan; one recording too long; Circle audio storage full."
+      "description": "Which limit was hit: notes per lesson, per subject (class + subject), per Circle; characters or lines of the text; voice not in the plan; one recording too long; Circle audio storage full; daily (a teacher's creates or uploads for one day)."
     },
     "TeacherNoteBody": {
       "title": "TeacherNoteBody",
@@ -775,6 +776,10 @@
               "minimum": 0
             },
             "audioStorage": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "daily": {
               "type": "integer",
               "minimum": 0
             }

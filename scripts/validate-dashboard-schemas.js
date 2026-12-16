@@ -1409,7 +1409,7 @@ test('2.40.0 (AGB-1318): limits shape: null is unlimited, audioEnabled is 0 or 1
   invalid('teacher-note', 'TeacherNoteLimits', bad, 'enum');
   invalid('teacher-note', 'TeacherNoteLimitDetail', invalidExample('teacher-note-limit-detail-bad-scope'), 'enum');
   const s = readJson(path.join(SCHEMA_DIR, 'teacher-note.schema.json')).definitions.TeacherNoteLimitScope.enum;
-  assert.deepEqual(s, ['lesson', 'subject', 'circle', 'chars', 'lines', 'audioDisabled', 'audioSeconds', 'audioStorage']);
+  assert.deepEqual(s, ['lesson', 'subject', 'circle', 'chars', 'lines', 'audioDisabled', 'audioSeconds', 'audioStorage', 'daily']);
   // the same keys as the teachernote.* entitlement flags
   assert.deepEqual(Object.keys(example('effective-limits-response').limits).sort(), Object.keys(example('teacher-note-limits').limits).sort());
 });

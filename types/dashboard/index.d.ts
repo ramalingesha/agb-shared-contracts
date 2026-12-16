@@ -349,10 +349,10 @@ export type TeacherNoteLanguage = 'en' | 'kn' | 'ta' | 'te' | 'hi';
 export type TeacherNoteState = 'draft' | 'pending_review' | 'published' | 'hidden' | 'orphaned' | 'deleted';
 export type TeacherNoteHiddenReason = 'reported' | 'admin' | 'teacher_left' | 'approval_rejected';
 /**
- * Which limit was hit: notes per lesson, per subject (class + subject), per Circle; characters or lines of the text; voice not in the plan; one recording too long; Circle audio storage full.
+ * Which limit was hit: notes per lesson, per subject (class + subject), per Circle; characters or lines of the text; voice not in the plan; one recording too long; Circle audio storage full; daily (a teacher's creates or uploads for one day).
  */
 export type TeacherNoteLimitScope =
-  'lesson' | 'subject' | 'circle' | 'chars' | 'lines' | 'audioDisabled' | 'audioSeconds' | 'audioStorage';
+  'lesson' | 'subject' | 'circle' | 'chars' | 'lines' | 'audioDisabled' | 'audioSeconds' | 'audioStorage' | 'daily';
 /**
  * Reason code only. No free text, so no child text is ever collected.
  */
@@ -4903,6 +4903,7 @@ export interface TeacherNoteUsageSnapshot {
     audioDisabled?: number;
     audioSeconds?: number;
     audioStorage?: number;
+    daily?: number;
   };
   reports: number;
 }
