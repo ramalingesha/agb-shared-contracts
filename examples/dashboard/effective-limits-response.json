@@ -1,0 +1,14 @@
+{
+  "tenantId": "tnt_01HZX3",
+  "tier": "STANDARD",
+  "limits": {
+    "perLesson": 1,
+    "perSubject": 3,
+    "perCircle": 30,
+    "maxChars": 2500,
+    "maxLines": 25,
+    "audioEnabled": 1,
+    "audioMaxSeconds": 180,
+    "audioStorageMb": 50
+  }
+}

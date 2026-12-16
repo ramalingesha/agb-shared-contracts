@@ -1,0 +1,33 @@
+{
+  "id": "tn_01HZX3K9Q2",
+  "knowledgeId": "know_its_all_a_cycle",
+  "language": "fr",
+  "state": "published",
+  "version": 2,
+  "mine": false,
+  "body": {
+    "text": "Water moves in a cycle.\nThe sun heats the sea. Water vapour rises.\n\nVapour cools and forms clouds.",
+    "lineCount": 4,
+    "charCount": 92
+  },
+  "audio": {
+    "url": "/v1/teacher-notes/tn_01HZX3K9Q2/audio?exp=1797400000&sig=abc123",
+    "durationMs": 62000,
+    "bytes": 496000,
+    "source": "recorded",
+    "provenance": "human-recording"
+  },
+  "marks": [
+    {
+      "block": 0,
+      "startMs": 0,
+      "endMs": 20000
+    },
+    {
+      "block": 1,
+      "startMs": 20000,
+      "endMs": 62000
+    }
+  ],
+  "publishedAt": "2026-12-16T10:00:00Z"
+}

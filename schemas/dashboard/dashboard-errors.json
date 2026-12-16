@@ -111,6 +111,51 @@
       "code": "CLASS_TOO_LARGE",
       "httpStatus": 409,
       "description": "Class view (2.38.0, AGB-1080): the teacher's scope has more than 200 children. No data is returned and the list is never cut."
+    },
+    {
+      "code": "TEACHER_NOTE_LIMIT_REACHED",
+      "httpStatus": 409,
+      "description": "Teacher note (2.40.0, AGB-1318): a plan or per-Circle limit stops a create, a voice upload or a publish. error.details is TeacherNoteLimitDetail { scope, limit, used }. The app keeps the text the teacher typed and shows an actionable message."
+    },
+    {
+      "code": "TEACHER_NOTE_FEATURE_OFF",
+      "httpStatus": 404,
+      "description": "Teacher note (2.40.0): the feature flag of the service is off. Every route answers this and nothing is read."
+    },
+    {
+      "code": "TEACHER_NOTE_AUDIO_INVALID",
+      "httpStatus": 422,
+      "description": "Teacher note (2.40.0): the uploaded audio is not a valid MP3 within the byte and duration caps. error.details is TeacherNoteAudioInvalidDetail."
+    },
+    {
+      "code": "TEACHER_NOTE_CONSENT_REQUIRED",
+      "httpStatus": 428,
+      "description": "Teacher note (2.40.0): the teacher has not given the adult and own-voice consent for the current version; a voice cannot be stored or a note published first."
+    },
+    {
+      "code": "TEACHER_NOTE_NOT_TEACHER",
+      "httpStatus": 403,
+      "description": "Teacher note (2.40.0): the caller is not a teacher of this Circle (live check), or is not the author of the note."
+    },
+    {
+      "code": "TEACHER_NOTE_VERSION_CONFLICT",
+      "httpStatus": 409,
+      "description": "Teacher note (2.40.0): expectedVersion is not the working version (two devices). The app tells the teacher to reload."
+    },
+    {
+      "code": "TEACHER_NOTE_TEXT_INVALID",
+      "httpStatus": 422,
+      "description": "Teacher note (2.40.0): the text is empty, over the plan's characters or lines (details is TeacherNoteLimitDetail with scope chars or lines), or contains markup that is refused."
+    },
+    {
+      "code": "TEACHER_NOTE_PLAN_UNAVAILABLE",
+      "httpStatus": 503,
+      "description": "Teacher note (2.40.0): the plan limits could not be read, so a create or upload is refused (fail closed). Reading continues. Try again in a minute."
+    },
+    {
+      "code": "TEACHER_NOTE_STATE_INVALID",
+      "httpStatus": 409,
+      "description": "Teacher note (2.40.0): the action does not fit the note's state (for example publish a deleted note, or approve a note that is not pending)."
     }
   ]
 }

@@ -1,0 +1,26 @@
+{
+  "tier": "STANDARD",
+  "limits": {
+    "perLesson": 1,
+    "perSubject": 3,
+    "perCircle": 30,
+    "maxChars": 2500,
+    "maxLines": 25,
+    "audioEnabled": 1,
+    "audioMaxSeconds": 180,
+    "audioStorageMb": 50
+  },
+  "usage": {
+    "lesson": 0,
+    "subject": 1,
+    "circle": 4,
+    "audioMb": 2.8
+  },
+  "canAdd": true,
+  "canAddAudio": true,
+  "requireApproval": true,
+  "voiceConsent": {
+    "requiredVersion": 1,
+    "given": false
+  }
+}
