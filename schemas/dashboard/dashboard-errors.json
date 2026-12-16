@@ -125,7 +125,7 @@
     {
       "code": "TEACHER_NOTE_AUDIO_INVALID",
       "httpStatus": 422,
-      "description": "Teacher note (2.40.0): the uploaded audio is not a valid MP3 within the byte and duration caps. error.details is TeacherNoteAudioInvalidDetail."
+      "description": "Teacher note (2.40.0): the file is not audio, or is not the size or checksum that was declared, or is over the byte cap. error.details is TeacherNoteAudioInvalidDetail."
     },
     {
       "code": "TEACHER_NOTE_CONSENT_REQUIRED",
@@ -156,6 +156,16 @@
       "code": "TEACHER_NOTE_STATE_INVALID",
       "httpStatus": 409,
       "description": "Teacher note (2.40.0): the action does not fit the note's state (for example publish a deleted note, or approve a note that is not pending)."
+    },
+    {
+      "code": "TEACHER_NOTE_AUDIO_NOT_READY",
+      "httpStatus": 409,
+      "description": "Teacher note (2.40.0): publish was refused because the recording is not ready (a paragraph is missing or red, the text changed after recording, or a check is pending). error.details is { state, blockers } as in TeacherNoteVoiceReport."
+    },
+    {
+      "code": "TEACHER_NOTE_CHECK_FAILED",
+      "httpStatus": 503,
+      "description": "Teacher note (2.40.0): the recording check service could not be reached. The take is kept, nothing was passed; the teacher retries (POST /audio/takes/{takeId}/complete again)."
     }
   ]
 }

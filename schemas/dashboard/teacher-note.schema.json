@@ -96,7 +96,7 @@
         "url": {
           "type": "string",
           "maxLength": 2048,
-          "description": "Short-lived (15 minutes) signed URL: GET /v1/teacher-notes/{id}/audio?exp=&sig=. Single Range supported (206, 416). Refused once the note is not live."
+          "description": "Short-lived (15 minutes) signed URL: GET /v1/teacher-notes/{id}/listen?exp=&sig=. Single Range supported (206, 416). Refused once the note is not live."
         },
         "durationMs": {
           "type": "integer",
@@ -148,7 +148,7 @@
           "maximum": 3600000
         }
       },
-      "description": "Paragraph timing: block = paragraph index (lines separated by a blank line form a block; with no blank lines each line is a block)."
+      "description": "Paragraph timing: block = paragraph index (lines separated by a blank line form a block; with no blank lines each line is a block). Made by the service when the note is published; the app never sends them."
     },
     "TeacherNote": {
       "title": "TeacherNote",
@@ -304,29 +304,6 @@
         }
       },
       "description": "PUT /v1/teacher-notes/{id}. 409 TEACHER_NOTE_VERSION_CONFLICT when expectedVersion is not the working version."
-    },
-    "TeacherNoteMarksRequest": {
-      "title": "TeacherNoteMarksRequest",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "marks",
-        "expectedVersion"
-      ],
-      "properties": {
-        "marks": {
-          "type": "array",
-          "maxItems": 100,
-          "items": {
-            "$ref": "#/definitions/TeacherNoteMark"
-          }
-        },
-        "expectedVersion": {
-          "type": "integer",
-          "minimum": 1
-        }
-      },
-      "description": "PUT /v1/teacher-notes/{id}/marks."
     },
     "TeacherNoteConsentRequest": {
       "title": "TeacherNoteConsentRequest",
@@ -585,19 +562,17 @@
         "reason": {
           "type": "string",
           "enum": [
-            "not-mp3",
-            "truncated",
-            "duration-mismatch",
-            "too-large",
-            "bad-header",
-            "unsupported-format"
+            "not-audio",
+            "size-mismatch",
+            "checksum-mismatch",
+            "too-large"
           ]
         },
         "maxBytes": {
           "type": "integer"
         }
       },
-      "description": "error.details of TEACHER_NOTE_AUDIO_INVALID (422)."
+      "description": "error.details of TEACHER_NOTE_AUDIO_INVALID (422): the file is not audio, was not the size or checksum that was declared, or is over maxBytes."
     },
     "TeacherNoteReviewItem": {
       "title": "TeacherNoteReviewItem",
@@ -851,6 +826,320 @@
           "description": "Key without the prefix -> effective value; Circle override wins over the tier default."
         }
       }
+    },
+    "TeacherNoteVoiceMode": {
+      "title": "TeacherNoteVoiceMode",
+      "type": "string",
+      "enum": [
+        "guided",
+        "full",
+        "upload"
+      ],
+      "description": "guided = one take per paragraph; full = one long take recorded in the app; upload = a finished file picked by the teacher. full and upload are cut into paragraphs by the service."
+    },
+    "CreateTeacherNoteTakeRequest": {
+      "title": "CreateTeacherNoteTakeRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "mime",
+        "bytes"
+      ],
+      "properties": {
+        "mode": {
+          "$ref": "#/definitions/TeacherNoteVoiceMode"
+        },
+        "mime": {
+          "type": "string",
+          "enum": [
+            "audio/wav",
+            "audio/x-wav",
+            "audio/mp4",
+            "audio/m4a",
+            "audio/x-m4a",
+            "audio/mpeg",
+            "audio/mp3",
+            "audio/webm",
+            "audio/ogg"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 26214400
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "paragraphIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99,
+          "description": "Required when mode is guided."
+        }
+      },
+      "description": "POST /v1/teacher-notes/{id}/audio/takes. Needs the adult and own-voice declaration."
+    },
+    "CreateTeacherNoteTakeResponse": {
+      "title": "CreateTeacherNoteTakeResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "takeId",
+        "uploadUrl",
+        "expires",
+        "maxBytes"
+      ],
+      "properties": {
+        "takeId": {
+          "type": "string",
+          "pattern": "^tk_[0-9A-Za-z]+$"
+        },
+        "uploadUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "description": "PUT the original bytes here with the teacher's bearer token (through the gateway). Then POST /audio/takes/{takeId}/complete."
+        },
+        "expires": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "maxBytes": {
+          "type": "integer"
+        }
+      },
+      "description": "201 body of POST /v1/teacher-notes/{id}/audio/takes."
+    },
+    "TeacherNoteVoiceCheck": {
+      "title": "TeacherNoteVoiceCheck",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "words, loudness, clipping, noise, clarity, room, pace, silence, noise_burst, length, ends, speaker, consistency, f0 (the set may grow; the app shows only the messages)."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "warn",
+            "fail",
+            "skipped"
+          ]
+        }
+      }
+    },
+    "TeacherNoteVoiceMessage": {
+      "title": "TeacherNoteVoiceMessage",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "info",
+            "warn",
+            "fail"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Plain-language sentence in English, ready to show. The app may show it as is."
+        }
+      }
+    },
+    "TeacherNoteVoiceParagraph": {
+      "title": "TeacherNoteVoiceParagraph",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idx",
+        "status"
+      ],
+      "properties": {
+        "idx": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "warn",
+            "fail",
+            "missing",
+            "stale"
+          ],
+          "description": "missing = no recording yet; stale = the text changed after it was recorded."
+        },
+        "takeId": {
+          "type": "string"
+        },
+        "durationMs": {
+          "type": "integer"
+        },
+        "needsConfirm": {
+          "type": "boolean",
+          "description": "The service was unsure where this paragraph starts or ends; the teacher listens and confirms (POST /audio/clips/{n}/confirm-boundary)."
+        },
+        "listened": {
+          "type": "boolean"
+        },
+        "needsListened": {
+          "type": "boolean",
+          "description": "Languages without a word check: the teacher ticks I listened (POST /audio/clips/{n}/listened)."
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TeacherNoteVoiceCheck"
+          }
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TeacherNoteVoiceMessage"
+          }
+        },
+        "heard": {
+          "type": "string"
+        },
+        "repeatUsed": {
+          "type": "boolean"
+        },
+        "textChanged": {
+          "type": "boolean"
+        }
+      }
+    },
+    "TeacherNoteVoiceTake": {
+      "title": "TeacherNoteVoiceTake",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "mode",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/definitions/TeacherNoteVoiceMode"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "uploaded",
+            "checked",
+            "check_failed",
+            "rejected"
+          ]
+        },
+        "bytes": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "paragraphIndex": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "TeacherNoteVoiceReport": {
+      "title": "TeacherNoteVoiceReport",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "paragraphs",
+        "noteStatus",
+        "totalSeconds",
+        "takes",
+        "blockers"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "empty",
+            "check_failed",
+            "needs_fix",
+            "ready",
+            "rendered"
+          ],
+          "description": "Derived, never stored. Publishing needs ready (or rendered after a publish). check_failed = the check service could not be reached: nothing was passed; retry."
+        },
+        "paragraphs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TeacherNoteVoiceParagraph"
+          }
+        },
+        "noteStatus": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "warn",
+            "fail"
+          ]
+        },
+        "totalSeconds": {
+          "type": "number"
+        },
+        "limitSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "textChanged": {
+          "type": "boolean"
+        },
+        "takes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TeacherNoteVoiceTake"
+          }
+        },
+        "storageMb": {
+          "type": "number"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "missing:i, fail:i, text-changed:i, listen:i, extra-clip:i, too-long, check-pending."
+        },
+        "takeId": {
+          "type": "string",
+          "description": "Present on the answer to complete: the take just checked."
+        }
+      },
+      "description": "GET /v1/teacher-notes/{id}/audio, and the 200 body of complete, recheck, confirm-boundary and listened."
     }
   }
 }

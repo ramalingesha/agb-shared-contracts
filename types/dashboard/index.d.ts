@@ -344,6 +344,10 @@ export type UnderstandingStep = number;
  */
 export type TeacherNoteLanguage = 'en' | 'kn' | 'ta' | 'te' | 'hi';
 /**
+ * guided = one take per paragraph; full = one long take recorded in the app; upload = a finished file picked by the teacher. full and upload are cut into paragraphs by the service.
+ */
+export type TeacherNoteVoiceMode = 'guided' | 'full' | 'upload';
+/**
  * Lifecycle state. Students only ever receive published notes.
  */
 export type TeacherNoteState = 'draft' | 'pending_review' | 'published' | 'hidden' | 'orphaned' | 'deleted';
@@ -494,6 +498,8 @@ export interface DashboardContracts {
   TopicResponse?: TopicResponse;
   UnderstandingStep?: UnderstandingStep;
   CreateTeacherNoteRequest?: CreateTeacherNoteRequest;
+  CreateTeacherNoteTakeRequest?: CreateTeacherNoteTakeRequest;
+  CreateTeacherNoteTakeResponse?: CreateTeacherNoteTakeResponse;
   EffectiveLimitsRequest?: EffectiveLimitsRequest;
   EffectiveLimitsResponse?: EffectiveLimitsResponse;
   SaveTeacherNoteRequest?: SaveTeacherNoteRequest;
@@ -512,7 +518,6 @@ export interface DashboardContracts {
   TeacherNoteLimits?: TeacherNoteLimits;
   TeacherNoteListResponse?: TeacherNoteListResponse;
   TeacherNoteMark?: TeacherNoteMark;
-  TeacherNoteMarksRequest?: TeacherNoteMarksRequest;
   TeacherNoteReassignRequest?: TeacherNoteReassignRequest;
   TeacherNoteReportReason?: TeacherNoteReportReason;
   TeacherNoteReportRequest?: TeacherNoteReportRequest;
@@ -521,6 +526,12 @@ export interface DashboardContracts {
   TeacherNoteState?: TeacherNoteState;
   TeacherNoteUsage?: TeacherNoteUsage;
   TeacherNoteUsageSnapshot?: TeacherNoteUsageSnapshot;
+  TeacherNoteVoiceCheck?: TeacherNoteVoiceCheck;
+  TeacherNoteVoiceMessage?: TeacherNoteVoiceMessage;
+  TeacherNoteVoiceMode?: TeacherNoteVoiceMode;
+  TeacherNoteVoiceParagraph?: TeacherNoteVoiceParagraph;
+  TeacherNoteVoiceReport?: TeacherNoteVoiceReport;
+  TeacherNoteVoiceTake?: TeacherNoteVoiceTake;
   ProfileKind?: ProfileKind;
   ProfileTokenClaims?: ProfileTokenClaims;
 }
@@ -4435,6 +4446,40 @@ export interface CreateTeacherNoteRequest {
   authorLabel?: string;
 }
 /**
+ * POST /v1/teacher-notes/{id}/audio/takes. Needs the adult and own-voice declaration.
+ */
+export interface CreateTeacherNoteTakeRequest {
+  mode: TeacherNoteVoiceMode;
+  mime:
+    | 'audio/wav'
+    | 'audio/x-wav'
+    | 'audio/mp4'
+    | 'audio/m4a'
+    | 'audio/x-m4a'
+    | 'audio/mpeg'
+    | 'audio/mp3'
+    | 'audio/webm'
+    | 'audio/ogg';
+  bytes: number;
+  sha256?: string;
+  /**
+   * Required when mode is guided.
+   */
+  paragraphIndex?: number;
+}
+/**
+ * 201 body of POST /v1/teacher-notes/{id}/audio/takes.
+ */
+export interface CreateTeacherNoteTakeResponse {
+  takeId: string;
+  /**
+   * PUT the original bytes here with the teacher's bearer token (through the gateway). Then POST /audio/takes/{takeId}/complete.
+   */
+  uploadUrl: string;
+  expires: string;
+  maxBytes: number;
+}
+/**
  * Internal, user-management: POST /api/v1/entitlements/limits (scope entitlements:limits). No counter is touched.
  */
 export interface EffectiveLimitsRequest {
@@ -4503,7 +4548,7 @@ export interface TeacherNoteBody {
 }
 export interface TeacherNoteAudio {
   /**
-   * Short-lived (15 minutes) signed URL: GET /v1/teacher-notes/{id}/audio?exp=&sig=. Single Range supported (206, 416). Refused once the note is not live.
+   * Short-lived (15 minutes) signed URL: GET /v1/teacher-notes/{id}/listen?exp=&sig=. Single Range supported (206, 416). Refused once the note is not live.
    */
   url: string;
   durationMs: number;
@@ -4515,7 +4560,7 @@ export interface TeacherNoteAudio {
   provenance: 'human-recording';
 }
 /**
- * Paragraph timing: block = paragraph index (lines separated by a blank line form a block; with no blank lines each line is a block).
+ * Paragraph timing: block = paragraph index (lines separated by a blank line form a block; with no blank lines each line is a block). Made by the service when the note is published; the app never sends them.
  */
 export interface TeacherNoteMark {
   block: number;
@@ -4529,10 +4574,10 @@ export interface TeacherNoteApprovalSetting {
   requireApproval: boolean;
 }
 /**
- * error.details of TEACHER_NOTE_AUDIO_INVALID (422).
+ * error.details of TEACHER_NOTE_AUDIO_INVALID (422): the file is not audio, was not the size or checksum that was declared, or is over maxBytes.
  */
 export interface TeacherNoteAudioInvalidDetail {
-  reason: 'not-mp3' | 'truncated' | 'duration-mismatch' | 'too-large' | 'bad-header' | 'unsupported-format';
+  reason: 'not-audio' | 'size-mismatch' | 'checksum-mismatch' | 'too-large';
   maxBytes?: number;
 }
 /**
@@ -4836,16 +4881,6 @@ export interface TeacherNoteListResponse {
       ];
 }
 /**
- * PUT /v1/teacher-notes/{id}/marks.
- */
-export interface TeacherNoteMarksRequest {
-  /**
-   * @maxItems 100
-   */
-  marks: TeacherNoteMark[];
-  expectedVersion: number;
-}
-/**
  * POST /v1/teacher-notes/{id}/reassign (Circle admin). The new author must be a teacher of the Circle.
  */
 export interface TeacherNoteReassignRequest {
@@ -4906,6 +4941,78 @@ export interface TeacherNoteUsageSnapshot {
     daily?: number;
   };
   reports: number;
+}
+export interface TeacherNoteVoiceCheck {
+  /**
+   * words, loudness, clipping, noise, clarity, room, pace, silence, noise_burst, length, ends, speaker, consistency, f0 (the set may grow; the app shows only the messages).
+   */
+  id: string;
+  status: 'pass' | 'warn' | 'fail' | 'skipped';
+}
+export interface TeacherNoteVoiceMessage {
+  id: string;
+  status: 'info' | 'warn' | 'fail';
+  /**
+   * Plain-language sentence in English, ready to show. The app may show it as is.
+   */
+  text: string;
+  [k: string]: unknown;
+}
+export interface TeacherNoteVoiceParagraph {
+  idx: number;
+  /**
+   * missing = no recording yet; stale = the text changed after it was recorded.
+   */
+  status: 'pass' | 'warn' | 'fail' | 'missing' | 'stale';
+  takeId?: string;
+  durationMs?: number;
+  /**
+   * The service was unsure where this paragraph starts or ends; the teacher listens and confirms (POST /audio/clips/{n}/confirm-boundary).
+   */
+  needsConfirm?: boolean;
+  listened?: boolean;
+  /**
+   * Languages without a word check: the teacher ticks I listened (POST /audio/clips/{n}/listened).
+   */
+  needsListened?: boolean;
+  checks?: TeacherNoteVoiceCheck[];
+  messages?: TeacherNoteVoiceMessage[];
+  heard?: string;
+  repeatUsed?: boolean;
+  textChanged?: boolean;
+  [k: string]: unknown;
+}
+/**
+ * GET /v1/teacher-notes/{id}/audio, and the 200 body of complete, recheck, confirm-boundary and listened.
+ */
+export interface TeacherNoteVoiceReport {
+  /**
+   * Derived, never stored. Publishing needs ready (or rendered after a publish). check_failed = the check service could not be reached: nothing was passed; retry.
+   */
+  state: 'empty' | 'check_failed' | 'needs_fix' | 'ready' | 'rendered';
+  paragraphs: TeacherNoteVoiceParagraph[];
+  noteStatus: 'pass' | 'warn' | 'fail';
+  totalSeconds: number;
+  limitSeconds?: number | null;
+  textChanged?: boolean;
+  takes: TeacherNoteVoiceTake[];
+  storageMb?: number;
+  /**
+   * missing:i, fail:i, text-changed:i, listen:i, extra-clip:i, too-long, check-pending.
+   */
+  blockers: string[];
+  /**
+   * Present on the answer to complete: the take just checked.
+   */
+  takeId?: string;
+  [k: string]: unknown;
+}
+export interface TeacherNoteVoiceTake {
+  id: string;
+  mode: TeacherNoteVoiceMode;
+  state: 'pending' | 'uploaded' | 'checked' | 'check_failed' | 'rejected';
+  bytes?: number | null;
+  paragraphIndex?: number | null;
 }
 /**
  * The additional claims only; the token carries its other claims (sub, scope, exp, ...) unchanged. For a student token `sub` is the student's own subject id, `guardian` the parent's subject id.

@@ -131,7 +131,7 @@ const EXAMPLES_2_40 = {
   'teacher-note-list-response-empty': ['teacher-note', 'TeacherNoteListResponse'],
   'create-teacher-note-request': ['teacher-note', 'CreateTeacherNoteRequest'],
   'save-teacher-note-request': ['teacher-note', 'SaveTeacherNoteRequest'],
-  'teacher-note-marks-request': ['teacher-note', 'TeacherNoteMarksRequest'],
+  'teacher-note-voice-report': ['teacher-note', 'TeacherNoteVoiceReport'],
   'teacher-note-consent-request': ['teacher-note', 'TeacherNoteConsentRequest'],
   'teacher-note-report-request': ['teacher-note', 'TeacherNoteReportRequest'],
   'teacher-note-limits': ['teacher-note', 'TeacherNoteLimits'],
@@ -1285,7 +1285,7 @@ test('2.38.0 is purely additive against the 2.37.0 tag: one new schema file, two
   const oldErrors = JSON.parse(show('schemas/dashboard/dashboard-errors.json'));
   const nowErrors = readJson(path.join(SCHEMA_DIR, 'dashboard-errors.json'));
   assert.deepEqual(nowErrors.codes.slice(0, oldErrors.codes.length), oldErrors.codes, 'the old codes are an unchanged prefix');
-  assert.equal(nowErrors.codes.length, oldErrors.codes.length + 2 + 9); // 2.40.0 (AGB-1318) appends nine TEACHER_NOTE_* codes
+  assert.equal(nowErrors.codes.length, oldErrors.codes.length + 2 + 11); // 2.40.0 (AGB-1318) appends eleven TEACHER_NOTE_* codes
   assert.equal(nowErrors.version, oldErrors.version);
   // the registries at the package root differ only by the version
   for (const f of ['error-codes.json', 'api-response-schema.json', 'knowledge-api.schema.json']) {
@@ -1414,11 +1414,11 @@ test('2.40.0 (AGB-1318): limits shape: null is unlimited, audioEnabled is 0 or 1
   assert.deepEqual(Object.keys(example('effective-limits-response').limits).sort(), Object.keys(example('teacher-note-limits').limits).sort());
 });
 
-test('2.40.0 (AGB-1318) error codes: nine TEACHER_NOTE_* codes appended with the TA statuses, none removed', () => {
+test('2.40.0 (AGB-1318) error codes: eleven TEACHER_NOTE_* codes appended with the TA statuses, none removed', () => {
   const list = readJson(path.join(SCHEMA_DIR, 'dashboard-errors.json')).codes;
-  const want = { TEACHER_NOTE_LIMIT_REACHED: 409, TEACHER_NOTE_FEATURE_OFF: 404, TEACHER_NOTE_AUDIO_INVALID: 422, TEACHER_NOTE_CONSENT_REQUIRED: 428, TEACHER_NOTE_NOT_TEACHER: 403, TEACHER_NOTE_VERSION_CONFLICT: 409, TEACHER_NOTE_TEXT_INVALID: 422, TEACHER_NOTE_PLAN_UNAVAILABLE: 503, TEACHER_NOTE_STATE_INVALID: 409 };
+  const want = { TEACHER_NOTE_LIMIT_REACHED: 409, TEACHER_NOTE_FEATURE_OFF: 404, TEACHER_NOTE_AUDIO_INVALID: 422, TEACHER_NOTE_CONSENT_REQUIRED: 428, TEACHER_NOTE_NOT_TEACHER: 403, TEACHER_NOTE_VERSION_CONFLICT: 409, TEACHER_NOTE_TEXT_INVALID: 422, TEACHER_NOTE_PLAN_UNAVAILABLE: 503, TEACHER_NOTE_STATE_INVALID: 409, TEACHER_NOTE_AUDIO_NOT_READY: 409, TEACHER_NOTE_CHECK_FAILED: 503 };
   for (const [code, status] of Object.entries(want)) assert.equal(list.find((c) => c.code === code)?.httpStatus, status, code);
-  assert.deepEqual(list.slice(-9).map((c) => c.code), Object.keys(want));
+  assert.deepEqual(list.slice(-11).map((c) => c.code), Object.keys(want));
   assert.equal(new Set(list.map((c) => c.code)).size, list.length);
 });
 

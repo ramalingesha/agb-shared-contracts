@@ -1,0 +1,15 @@
+{
+  "state": "needs_fix",
+  "paragraphs": [
+    { "idx": 0, "status": "pass", "takeId": "tk_01M9ZK50TP0MG0N694P91Y0NP4", "durationMs": 1960, "needsConfirm": false, "listened": false, "needsListened": false, "checks": [{ "id": "words", "status": "pass" }, { "id": "loudness", "status": "pass" }], "messages": [], "heard": "water moves in a cycle", "repeatUsed": false, "textChanged": false },
+    { "idx": 1, "status": "fail", "takeId": "tk_01M9ZK50TP0MG0N694P91Y0NP5", "durationMs": 2287, "needsConfirm": false, "listened": false, "needsListened": false, "checks": [{ "id": "loudness", "status": "fail" }], "messages": [{ "id": "loudness", "status": "fail", "text": "Paragraph 2 is too quiet. Please record closer to the phone." }], "heard": "", "repeatUsed": false, "textChanged": false },
+    { "idx": 2, "status": "missing", "messages": [{ "id": "missing", "status": "fail", "text": "Paragraph 3 has no recording yet." }] }
+  ],
+  "noteStatus": "fail",
+  "totalSeconds": 4.2,
+  "limitSeconds": 180,
+  "textChanged": false,
+  "takes": [{ "id": "tk_01M9ZK50TP0MG0N694P91Y0NP4", "mode": "guided", "state": "checked", "bytes": 94000, "paragraphIndex": 0 }],
+  "storageMb": 0.09,
+  "blockers": ["fail:1", "missing:2"]
+}
