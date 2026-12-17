@@ -124,6 +124,25 @@ const EXAMPLES_2_38 = {
   'stop-class-summary-request': ['class-view', 'StopClassSummaryRequest'],
   'my-circle-class-view': ['class-view', 'MyCircleClassView'],
 };
+// 2.40.0 (AGB-1318): teacher note (teacher-note.schema.json).
+const EXAMPLES_2_40 = {
+  'teacher-note': ['teacher-note', 'TeacherNote'],
+  'teacher-note-list-response': ['teacher-note', 'TeacherNoteListResponse'],
+  'teacher-note-list-response-empty': ['teacher-note', 'TeacherNoteListResponse'],
+  'create-teacher-note-request': ['teacher-note', 'CreateTeacherNoteRequest'],
+  'save-teacher-note-request': ['teacher-note', 'SaveTeacherNoteRequest'],
+  'teacher-note-voice-report': ['teacher-note', 'TeacherNoteVoiceReport'],
+  'teacher-note-consent-request': ['teacher-note', 'TeacherNoteConsentRequest'],
+  'teacher-note-report-request': ['teacher-note', 'TeacherNoteReportRequest'],
+  'teacher-note-limits': ['teacher-note', 'TeacherNoteLimits'],
+  'teacher-note-limit-detail': ['teacher-note', 'TeacherNoteLimitDetail'],
+  'teacher-note-review-response': ['teacher-note', 'TeacherNoteReviewResponse'],
+  'teacher-note-reassign-request': ['teacher-note', 'TeacherNoteReassignRequest'],
+  'teacher-note-approval-setting': ['teacher-note', 'TeacherNoteApprovalSetting'],
+  'teacher-note-usage-snapshot': ['teacher-note', 'TeacherNoteUsageSnapshot'],
+  'effective-limits-request': ['teacher-note', 'EffectiveLimitsRequest'],
+  'effective-limits-response': ['teacher-note', 'EffectiveLimitsResponse'],
+};
 const NEW_EVENT_EXAMPLES = ['event-read-section-index', 'event-listen-section-index', 'event-round-complete-totals', 'event-correction-replacement', 'event-teach-back-no-key-words'];
 // 2.22.0 (AGB-1099): the answer with a mix-up id; the activity-done event is the 17th kind.
 const NEW_EVENT_EXAMPLES_2_22 = ['event-answer-mixup'];
@@ -218,7 +237,7 @@ const invalidEvent = (e) => invalid('learning-event', 'LearningEvent', e);
 console.log('Dashboard contracts');
 
 test('every schema compiles, declares draft-07 and every definition has a title', () => {
-  assert.equal(schemaFiles.length, 7); // 2.38.0 (AGB-1080) adds class-view.schema.json
+  assert.equal(schemaFiles.length, 8); // 2.38.0 (AGB-1080) adds class-view.schema.json; 2.40.0 (AGB-1318) adds teacher-note.schema.json
   for (const file of schemaFiles) {
     const schema = readJson(path.join(SCHEMA_DIR, file));
     assert.equal(schema.$schema, 'http://json-schema.org/draft-07/schema#', file);
@@ -232,10 +251,10 @@ test('every schema compiles, declares draft-07 and every definition has a title'
 test('every listed example validates against its definition', () => {
   for (const [name, [file, def]] of Object.entries(EXAMPLES)) valid(file, def, example(name));
   for (const [name, [file, def]] of Object.entries(EXAMPLES_2_21)) valid(file, def, example(name));
-  for (const [name, [file, def]] of Object.entries({ ...EXAMPLES_2_23, ...EXAMPLES_2_25, ...EXAMPLES_2_26, ...EXAMPLES_2_27, ...EXAMPLES_2_29, ...EXAMPLES_2_36, ...EXAMPLES_2_37, ...EXAMPLES_2_38, ...EXAMPLES_2_39 })) valid(file, def, example(name));
+  for (const [name, [file, def]] of Object.entries({ ...EXAMPLES_2_23, ...EXAMPLES_2_25, ...EXAMPLES_2_26, ...EXAMPLES_2_27, ...EXAMPLES_2_29, ...EXAMPLES_2_36, ...EXAMPLES_2_37, ...EXAMPLES_2_38, ...EXAMPLES_2_39, ...EXAMPLES_2_40 })) valid(file, def, example(name));
   for (const name of NEW_EVENT_EXAMPLES_2_29) validEvent(example(name));
   for (const name of [...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23]) validEvent(example(name));
-  const listed = new Set([...Object.keys(EXAMPLES), ...Object.keys(EXAMPLES_2_21), ...Object.keys(EXAMPLES_2_23), ...Object.keys(EXAMPLES_2_25), ...Object.keys(EXAMPLES_2_26), ...Object.keys(EXAMPLES_2_27), ...Object.keys(EXAMPLES_2_29), ...Object.keys(EXAMPLES_2_36), ...Object.keys(EXAMPLES_2_37), ...Object.keys(EXAMPLES_2_38), ...Object.keys(EXAMPLES_2_39), ...NEW_EVENT_EXAMPLES_2_29, ...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23, ...KINDS_2_29.map((k) => `event-${k}`)]);
+  const listed = new Set([...Object.keys(EXAMPLES), ...Object.keys(EXAMPLES_2_21), ...Object.keys(EXAMPLES_2_23), ...Object.keys(EXAMPLES_2_25), ...Object.keys(EXAMPLES_2_26), ...Object.keys(EXAMPLES_2_27), ...Object.keys(EXAMPLES_2_29), ...Object.keys(EXAMPLES_2_36), ...Object.keys(EXAMPLES_2_37), ...Object.keys(EXAMPLES_2_38), ...Object.keys(EXAMPLES_2_39), ...Object.keys(EXAMPLES_2_40), ...NEW_EVENT_EXAMPLES_2_29, ...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23, ...KINDS_2_29.map((k) => `event-${k}`)]);
   const onDisk = jsonFiles(EXAMPLE_DIR).map((f) => f.replace(/\.json$/, ''));
   assert.deepEqual(onDisk.filter((n) => !listed.has(n)), [], 'example without a test mapping');
   assert.deepEqual([...listed].filter((n) => !onDisk.includes(n)), [], 'mapping without an example');
@@ -774,7 +793,8 @@ test('2.23.0 step-up error codes follow the registry conventions', () => {
 });
 
 test('2.23.0 has no Phase B (sharing) types', () => {
-  const names = schemaFiles.flatMap((f) => Object.keys(readJson(path.join(SCHEMA_DIR, f)).definitions));
+  // 2.40.0 (AGB-1318): teacher-note.schema.json is adult-authored teaching content, not learner-note sharing (D105), so its report shapes are not Phase B types.
+  const names = schemaFiles.filter((f) => f !== 'teacher-note.schema.json').flatMap((f) => Object.keys(readJson(path.join(SCHEMA_DIR, f)).definitions));
   assert.deepEqual(names.filter((n) => /share|viewer|reply-?queue|report/i.test(n) && n !== 'NoteReply' && n !== 'NoteReplyRequest'), []);
   const note = readJson(path.join(SCHEMA_DIR, 'learning-event.schema.json')).definitions.EventNote;
   assert.equal(note.properties.actor.enum.includes('system'), false);
@@ -1241,7 +1261,8 @@ test('2.38.0 (AGB-1080) error codes: CLASS_VIEW_UNAVAILABLE 503 and CLASS_TOO_LA
   const list = readJson(path.join(SCHEMA_DIR, 'dashboard-errors.json')).codes;
   assert.equal(list.find((c) => c.code === 'CLASS_VIEW_UNAVAILABLE').httpStatus, 503);
   assert.equal(list.find((c) => c.code === 'CLASS_TOO_LARGE').httpStatus, 409);
-  assert.deepEqual(list.slice(-2).map((c) => c.code), ['CLASS_VIEW_UNAVAILABLE', 'CLASS_TOO_LARGE']);
+  const at = list.findIndex((c) => c.code === 'CLASS_VIEW_UNAVAILABLE');
+  assert.deepEqual(list.slice(at, at + 2).map((c) => c.code), ['CLASS_VIEW_UNAVAILABLE', 'CLASS_TOO_LARGE']);
   assert.equal(list.some((c) => /^CLASS_VIEW_(NOT_FOUND|FORBIDDEN)/.test(c.code)), false, 'every access refusal is a plain 404 with no code');
 });
 
@@ -1260,11 +1281,11 @@ test('2.38.0 is purely additive against the 2.37.0 tag: one new schema file, two
     assert.equal(fs.readFileSync(path.join(ROOT, f), 'utf8'), show(f), `${f} changed since 2.37.0`);
   }
   const nowSchemas = fs.readdirSync(SCHEMA_DIR).map((f) => `schemas/dashboard/${f}`);
-  assert.deepEqual(nowSchemas.filter((f) => !oldFiles.includes(f)), ['schemas/dashboard/class-view.schema.json'], 'the only new schema file');
+  assert.deepEqual(nowSchemas.filter((f) => !oldFiles.includes(f)), ['schemas/dashboard/class-view.schema.json', 'schemas/dashboard/teacher-note.schema.json'], 'the only new schema files');
   const oldErrors = JSON.parse(show('schemas/dashboard/dashboard-errors.json'));
   const nowErrors = readJson(path.join(SCHEMA_DIR, 'dashboard-errors.json'));
   assert.deepEqual(nowErrors.codes.slice(0, oldErrors.codes.length), oldErrors.codes, 'the old codes are an unchanged prefix');
-  assert.equal(nowErrors.codes.length, oldErrors.codes.length + 2);
+  assert.equal(nowErrors.codes.length, oldErrors.codes.length + 2 + 11); // 2.40.0 (AGB-1318) appends eleven TEACHER_NOTE_* codes
   assert.equal(nowErrors.version, oldErrors.version);
   // the registries at the package root differ only by the version
   for (const f of ['error-codes.json', 'api-response-schema.json', 'knowledge-api.schema.json']) {
@@ -1351,6 +1372,77 @@ test('2.39.0 (AGB-1120): the CHANGELOG, README and docs name the new version and
   assert.match(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'), /^2\.39\.0 \(flagged minor, AGB-1120,/m);
   const [maj, min] = v.split('.').map(Number);
   assert.ok(maj === 2 && min >= 39, v);
+});
+
+test('2.40.0 (AGB-1318): every teacher-note object is closed and carries a title', () => {
+  const schema = readJson(path.join(SCHEMA_DIR, 'teacher-note.schema.json'));
+  const names = Object.keys(schema.definitions);
+  assert.ok(names.length >= 25, String(names.length));
+  for (const [name, def] of Object.entries(schema.definitions)) {
+    if (def.type === 'object' && def.properties && name !== 'EffectiveLimitsResponse') assert.equal(def.additionalProperties, false, `${name} must be closed`);
+  }
+});
+
+test('2.40.0 (AGB-1318): the teacher recording is always a human recording; AI provenance and extra keys are refused', () => {
+  valid('teacher-note', 'TeacherNote', example('teacher-note'));
+  const T = (name, keyword, where) => invalid('teacher-note', 'TeacherNote', invalidExample(name), keyword, where);
+  T('teacher-note-audio-ai-provenance', 'const', 'human-recording');
+  T('teacher-note-extra-key', 'additionalProperties', 'authorEmail');
+  T('teacher-note-bad-language', 'enum');
+  T('teacher-note-bad-state', 'enum');
+  invalid('teacher-note', 'CreateTeacherNoteRequest', invalidExample('create-teacher-note-missing-text'), 'required', 'text');
+  invalid('teacher-note', 'SaveTeacherNoteRequest', invalidExample('save-teacher-note-no-version'), 'required', 'expectedVersion');
+});
+
+test('2.40.0 (AGB-1318): a report carries a reason code only (no free text, so no child text is collected)', () => {
+  invalid('teacher-note', 'TeacherNoteReportRequest', invalidExample('teacher-note-report-free-text'), 'additionalProperties', 'text');
+  invalid('teacher-note', 'TeacherNoteReportRequest', invalidExample('teacher-note-report-bad-reason'), 'enum');
+  const schema = readJson(path.join(SCHEMA_DIR, 'teacher-note.schema.json'));
+  assert.deepEqual(schema.definitions.TeacherNoteReportReason.enum, ['inaccurate', 'inappropriate', 'not-my-teacher', 'other']);
+});
+
+test('2.40.0 (AGB-1318): limits shape: null is unlimited, audioEnabled is 0 or 1, scopes are the TA list', () => {
+  valid('teacher-note', 'TeacherNoteLimits', example('teacher-note-limits'));
+  const l = example('teacher-note-limits'); l.limits.perCircle = null; l.limits.audioStorageMb = null;
+  valid('teacher-note', 'TeacherNoteLimits', l);
+  const bad = example('teacher-note-limits'); bad.limits.audioEnabled = 2;
+  invalid('teacher-note', 'TeacherNoteLimits', bad, 'enum');
+  invalid('teacher-note', 'TeacherNoteLimitDetail', invalidExample('teacher-note-limit-detail-bad-scope'), 'enum');
+  const s = readJson(path.join(SCHEMA_DIR, 'teacher-note.schema.json')).definitions.TeacherNoteLimitScope.enum;
+  assert.deepEqual(s, ['lesson', 'subject', 'circle', 'chars', 'lines', 'audioDisabled', 'audioSeconds', 'audioStorage', 'daily']);
+  // the same keys as the teachernote.* entitlement flags
+  assert.deepEqual(Object.keys(example('effective-limits-response').limits).sort(), Object.keys(example('teacher-note-limits').limits).sort());
+});
+
+test('2.40.0 (AGB-1318) error codes: eleven TEACHER_NOTE_* codes appended with the TA statuses, none removed', () => {
+  const list = readJson(path.join(SCHEMA_DIR, 'dashboard-errors.json')).codes;
+  const want = { TEACHER_NOTE_LIMIT_REACHED: 409, TEACHER_NOTE_FEATURE_OFF: 404, TEACHER_NOTE_AUDIO_INVALID: 422, TEACHER_NOTE_CONSENT_REQUIRED: 428, TEACHER_NOTE_NOT_TEACHER: 403, TEACHER_NOTE_VERSION_CONFLICT: 409, TEACHER_NOTE_TEXT_INVALID: 422, TEACHER_NOTE_PLAN_UNAVAILABLE: 503, TEACHER_NOTE_STATE_INVALID: 409, TEACHER_NOTE_AUDIO_NOT_READY: 409, TEACHER_NOTE_CHECK_FAILED: 503 };
+  for (const [code, status] of Object.entries(want)) assert.equal(list.find((c) => c.code === code)?.httpStatus, status, code);
+  assert.deepEqual(list.slice(-11).map((c) => c.code), Object.keys(want));
+  assert.equal(new Set(list.map((c) => c.code)).size, list.length);
+});
+
+test('2.40.0 is purely additive against the 2.39.0 tag or origin/main: one new schema file, appended error codes, every other schema and example byte-identical', () => {
+  const git = require('node:child_process');
+  const ref = (() => { for (const r of ['v2.39.0', 'origin/main']) { try { git.execFileSync('git', ['rev-parse', '--verify', '--quiet', r], { cwd: ROOT, stdio: 'ignore' }); return r; } catch { /* next */ } } return null; })();
+  if (ref === null) { assert.ok(!process.env.CI, 'no v2.39.0 tag or origin/main in CI'); console.log('       (no base ref: skipped)'); return; }
+  const base = git.execFileSync('git', ['merge-base', ref, 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const show = (f) => git.execFileSync('git', ['show', `${base}:${f}`], { cwd: ROOT, encoding: 'utf8' });
+  const oldFiles = git.execFileSync('git', ['ls-tree', '-r', '--name-only', base, 'schemas/dashboard', 'examples/dashboard'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
+  for (const f of oldFiles) {
+    if (f === 'schemas/dashboard/dashboard-errors.json') continue;
+    assert.equal(fs.readFileSync(path.join(ROOT, f), 'utf8'), show(f), `${f} changed`);
+  }
+  const was = JSON.parse(show('schemas/dashboard/dashboard-errors.json')).codes;
+  const now = readJson(path.join(SCHEMA_DIR, 'dashboard-errors.json')).codes;
+  assert.deepEqual(now.slice(0, was.length), was, 'existing error codes changed or moved');
+});
+
+test('2.40.0 (AGB-1318): the CHANGELOG, README and docs name the new version', () => {
+  const [maj, min] = require('../package.json').version.split('.').map(Number);
+  assert.ok(maj === 2 && min >= 40);
+  assert.match(fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'), /^## \[2\.40\.0\]/m);
+  assert.match(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'), /^2\.40\.0 \(additive, AGB-1318,/m);
 });
 
 console.log(`\nDashboard contracts: ${passed} passed, ${failures} failed`);

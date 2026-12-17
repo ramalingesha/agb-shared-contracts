@@ -339,6 +339,28 @@ export type DashboardId50 = string;
  * 0 = not started, 1 to 6 = the ladder (LadderStep). Rules understanding-v1.
  */
 export type UnderstandingStep = number;
+/**
+ * Language of one note (one language per note, shown to every student of the Circle with a chip).
+ */
+export type TeacherNoteLanguage = 'en' | 'kn' | 'ta' | 'te' | 'hi';
+/**
+ * guided = one take per paragraph; full = one long take recorded in the app; upload = a finished file picked by the teacher. full and upload are cut into paragraphs by the service.
+ */
+export type TeacherNoteVoiceMode = 'guided' | 'full' | 'upload';
+/**
+ * Lifecycle state. Students only ever receive published notes.
+ */
+export type TeacherNoteState = 'draft' | 'pending_review' | 'published' | 'hidden' | 'orphaned' | 'deleted';
+export type TeacherNoteHiddenReason = 'reported' | 'admin' | 'teacher_left' | 'approval_rejected';
+/**
+ * Which limit was hit: notes per lesson, per subject (class + subject), per Circle; characters or lines of the text; voice not in the plan; one recording too long; Circle audio storage full; daily (a teacher's creates or uploads for one day).
+ */
+export type TeacherNoteLimitScope =
+  'lesson' | 'subject' | 'circle' | 'chars' | 'lines' | 'audioDisabled' | 'audioSeconds' | 'audioStorage' | 'daily';
+/**
+ * Reason code only. No free text, so no child text is ever collected.
+ */
+export type TeacherNoteReportReason = 'inaccurate' | 'inappropriate' | 'not-my-teacher' | 'other';
 export type ProfileKind = 'adult' | 'student';
 
 export interface DashboardContracts {
@@ -475,6 +497,41 @@ export interface DashboardContracts {
   RoundSummary?: RoundSummary;
   TopicResponse?: TopicResponse;
   UnderstandingStep?: UnderstandingStep;
+  CreateTeacherNoteRequest?: CreateTeacherNoteRequest;
+  CreateTeacherNoteTakeRequest?: CreateTeacherNoteTakeRequest;
+  CreateTeacherNoteTakeResponse?: CreateTeacherNoteTakeResponse;
+  EffectiveLimitsRequest?: EffectiveLimitsRequest;
+  EffectiveLimitsResponse?: EffectiveLimitsResponse;
+  SaveTeacherNoteRequest?: SaveTeacherNoteRequest;
+  TeacherNote?: TeacherNote;
+  TeacherNoteApprovalSetting?: TeacherNoteApprovalSetting;
+  TeacherNoteAudio?: TeacherNoteAudio;
+  TeacherNoteAudioInvalidDetail?: TeacherNoteAudioInvalidDetail;
+  TeacherNoteBody?: TeacherNoteBody;
+  TeacherNoteConsentRequest?: TeacherNoteConsentRequest;
+  TeacherNoteConsentStatus?: TeacherNoteConsentStatus;
+  TeacherNoteHiddenReason?: TeacherNoteHiddenReason;
+  TeacherNoteLanguage?: TeacherNoteLanguage;
+  TeacherNoteLimitDetail?: TeacherNoteLimitDetail;
+  TeacherNoteLimitScope?: TeacherNoteLimitScope;
+  TeacherNoteLimitValues?: TeacherNoteLimitValues;
+  TeacherNoteLimits?: TeacherNoteLimits;
+  TeacherNoteListResponse?: TeacherNoteListResponse;
+  TeacherNoteMark?: TeacherNoteMark;
+  TeacherNoteReassignRequest?: TeacherNoteReassignRequest;
+  TeacherNoteReportReason?: TeacherNoteReportReason;
+  TeacherNoteReportRequest?: TeacherNoteReportRequest;
+  TeacherNoteReviewItem?: TeacherNoteReviewItem;
+  TeacherNoteReviewResponse?: TeacherNoteReviewResponse;
+  TeacherNoteState?: TeacherNoteState;
+  TeacherNoteUsage?: TeacherNoteUsage;
+  TeacherNoteUsageSnapshot?: TeacherNoteUsageSnapshot;
+  TeacherNoteVoiceCheck?: TeacherNoteVoiceCheck;
+  TeacherNoteVoiceMessage?: TeacherNoteVoiceMessage;
+  TeacherNoteVoiceMode?: TeacherNoteVoiceMode;
+  TeacherNoteVoiceParagraph?: TeacherNoteVoiceParagraph;
+  TeacherNoteVoiceReport?: TeacherNoteVoiceReport;
+  TeacherNoteVoiceTake?: TeacherNoteVoiceTake;
   ProfileKind?: ProfileKind;
   ProfileTokenClaims?: ProfileTokenClaims;
 }
@@ -4378,6 +4435,585 @@ export interface TopicResponse {
   habits: Habits;
   rounds: RoundSummary[];
   ready?: Ready;
+}
+/**
+ * POST /v1/teacher-notes. Counts against the limits immediately. On TEACHER_NOTE_LIMIT_REACHED the app keeps the typed text.
+ */
+export interface CreateTeacherNoteRequest {
+  knowledgeId: string;
+  language: TeacherNoteLanguage;
+  text: string;
+  authorLabel?: string;
+}
+/**
+ * POST /v1/teacher-notes/{id}/audio/takes. Needs the adult and own-voice declaration.
+ */
+export interface CreateTeacherNoteTakeRequest {
+  mode: TeacherNoteVoiceMode;
+  mime:
+    | 'audio/wav'
+    | 'audio/x-wav'
+    | 'audio/mp4'
+    | 'audio/m4a'
+    | 'audio/x-m4a'
+    | 'audio/mpeg'
+    | 'audio/mp3'
+    | 'audio/webm'
+    | 'audio/ogg';
+  bytes: number;
+  sha256?: string;
+  /**
+   * Required when mode is guided.
+   */
+  paragraphIndex?: number;
+}
+/**
+ * 201 body of POST /v1/teacher-notes/{id}/audio/takes.
+ */
+export interface CreateTeacherNoteTakeResponse {
+  takeId: string;
+  /**
+   * PUT the original bytes here with the teacher's bearer token (through the gateway). Then POST /audio/takes/{takeId}/complete.
+   */
+  uploadUrl: string;
+  expires: string;
+  maxBytes: number;
+}
+/**
+ * Internal, user-management: POST /api/v1/entitlements/limits (scope entitlements:limits). No counter is touched.
+ */
+export interface EffectiveLimitsRequest {
+  tenantId: string;
+  prefix: string;
+}
+export interface EffectiveLimitsResponse {
+  tenantId: string;
+  tier: 'FREE' | 'STANDARD' | 'PREMIUM' | 'ENTERPRISE';
+  /**
+   * Key without the prefix -> effective value; Circle override wins over the tier default.
+   */
+  limits: {
+    [k: string]: number | null;
+  };
+}
+/**
+ * PUT /v1/teacher-notes/{id}. 409 TEACHER_NOTE_VERSION_CONFLICT when expectedVersion is not the working version.
+ */
+export interface SaveTeacherNoteRequest {
+  text: string;
+  language: TeacherNoteLanguage;
+  authorLabel?: string | null;
+  expectedVersion: number;
+}
+/**
+ * AGB-1318 (2.40.0). A teacher note on a lesson. Closed object.
+ */
+export interface TeacherNote {
+  id: string;
+  knowledgeId: string;
+  language: TeacherNoteLanguage;
+  state: TeacherNoteState;
+  /**
+   * Optional display name the teacher chose; absent means "Your teacher". Never an email.
+   */
+  authorLabel?: string;
+  /**
+   * For a student the published version; for the author the working version.
+   */
+  version: number;
+  /**
+   * Author and admin only: the version students see; absent when nothing is published.
+   */
+  publishedVersion?: number;
+  hiddenReason?: TeacherNoteHiddenReason;
+  /**
+   * True when the caller is the author.
+   */
+  mine?: boolean;
+  body: TeacherNoteBody;
+  audio?: TeacherNoteAudio;
+  /**
+   * @maxItems 100
+   */
+  marks?: TeacherNoteMark[];
+  publishedAt?: string;
+}
+export interface TeacherNoteBody {
+  /**
+   * NFC plain text, lines separated by newline. Never HTML; links are shown as text.
+   */
+  text: string;
+  lineCount: number;
+  charCount: number;
+}
+export interface TeacherNoteAudio {
+  /**
+   * Short-lived (15 minutes) signed URL: GET /v1/teacher-notes/{id}/listen?exp=&sig=. Single Range supported (206, 416). Refused once the note is not live.
+   */
+  url: string;
+  durationMs: number;
+  bytes: number;
+  source: 'recorded' | 'uploaded';
+  /**
+   * Always a human recording: no AI watermark, no AI generation. The card says "Recorded by your teacher".
+   */
+  provenance: 'human-recording';
+}
+/**
+ * Paragraph timing: block = paragraph index (lines separated by a blank line form a block; with no blank lines each line is a block). Made by the service when the note is published; the app never sends them.
+ */
+export interface TeacherNoteMark {
+  block: number;
+  startMs: number;
+  endMs: number;
+}
+/**
+ * PUT /v1/teacher-notes/settings (Circle admin): the per-Circle approval switch.
+ */
+export interface TeacherNoteApprovalSetting {
+  requireApproval: boolean;
+}
+/**
+ * error.details of TEACHER_NOTE_AUDIO_INVALID (422): the file is not audio, was not the size or checksum that was declared, or is over maxBytes.
+ */
+export interface TeacherNoteAudioInvalidDetail {
+  reason: 'not-audio' | 'size-mismatch' | 'checksum-mismatch' | 'too-large';
+  maxBytes?: number;
+}
+/**
+ * POST /v1/teacher-notes/consent. The voice consent sheet text version.
+ */
+export interface TeacherNoteConsentRequest {
+  version: number;
+  /**
+   * The adult and own-work declaration (first note).
+   */
+  adult?: boolean;
+  /**
+   * The own-voice declaration (first voice use).
+   */
+  ownVoice?: boolean;
+}
+export interface TeacherNoteConsentStatus {
+  requiredVersion: number;
+  given: boolean;
+}
+/**
+ * error.details of TEACHER_NOTE_LIMIT_REACHED (409) and TEACHER_NOTE_TEXT_INVALID (422). Units: notes, characters, lines, seconds, MB.
+ */
+export interface TeacherNoteLimitDetail {
+  scope: TeacherNoteLimitScope;
+  limit: number;
+  used: number;
+}
+/**
+ * The effective value of every teachernote.<key> limit (per-Circle override, else the plan default).
+ */
+export interface TeacherNoteLimitValues {
+  /**
+   * null = unlimited, 0 = off
+   */
+  perLesson: number | null;
+  /**
+   * null = unlimited, 0 = off
+   */
+  perSubject: number | null;
+  /**
+   * null = unlimited, 0 = off
+   */
+  perCircle: number | null;
+  /**
+   * null = unlimited, 0 = off
+   */
+  maxChars: number | null;
+  /**
+   * null = unlimited, 0 = off
+   */
+  maxLines: number | null;
+  audioEnabled: 0 | 1;
+  /**
+   * null = unlimited, 0 = off
+   */
+  audioMaxSeconds: number | null;
+  /**
+   * null = unlimited, 0 = off
+   */
+  audioStorageMb: number | null;
+}
+/**
+ * GET /v1/teacher-notes/limits?knowledgeId= (teacher). Drives what the app shows; hide options whose limit is 0.
+ */
+export interface TeacherNoteLimits {
+  tier: 'FREE' | 'STANDARD' | 'PREMIUM' | 'ENTERPRISE';
+  limits: TeacherNoteLimitValues;
+  usage: TeacherNoteUsage;
+  canAdd: boolean;
+  canAddAudio: boolean;
+  /**
+   * Publishing goes to a Circle admin first (default on for self-join Circles).
+   */
+  requireApproval: boolean;
+  voiceConsent: TeacherNoteConsentStatus;
+}
+/**
+ * Non-deleted notes on this lesson, in this lesson's class + subject, in the Circle; audio stored. Over-limit usage after a downgrade shows as "3 of 1".
+ */
+export interface TeacherNoteUsage {
+  lesson: number;
+  subject: number;
+  circle: number;
+  audioMb: number;
+}
+/**
+ * GET /v1/teacher-notes?knowledgeId= (Cache-Control: private, no-store). Members get published notes (normally 0 or 1); the author also gets their own drafts. Never a 404 for "no notes": an empty list.
+ */
+export interface TeacherNoteListResponse {
+  /**
+   * @maxItems 20
+   */
+  notes:
+    | []
+    | [TeacherNote]
+    | [TeacherNote, TeacherNote]
+    | [TeacherNote, TeacherNote, TeacherNote]
+    | [TeacherNote, TeacherNote, TeacherNote, TeacherNote]
+    | [TeacherNote, TeacherNote, TeacherNote, TeacherNote, TeacherNote]
+    | [TeacherNote, TeacherNote, TeacherNote, TeacherNote, TeacherNote, TeacherNote]
+    | [TeacherNote, TeacherNote, TeacherNote, TeacherNote, TeacherNote, TeacherNote, TeacherNote]
+    | [TeacherNote, TeacherNote, TeacherNote, TeacherNote, TeacherNote, TeacherNote, TeacherNote, TeacherNote]
+    | [
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote
+      ]
+    | [
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote
+      ]
+    | [
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote
+      ]
+    | [
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote
+      ]
+    | [
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote
+      ]
+    | [
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote
+      ]
+    | [
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote
+      ]
+    | [
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote
+      ]
+    | [
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote
+      ]
+    | [
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote
+      ]
+    | [
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote
+      ]
+    | [
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote,
+        TeacherNote
+      ];
+}
+/**
+ * POST /v1/teacher-notes/{id}/reassign (Circle admin). The new author must be a teacher of the Circle.
+ */
+export interface TeacherNoteReassignRequest {
+  newAuthorId: string;
+}
+/**
+ * POST /v1/teacher-notes/{id}/report. One per member per note; at 3 distinct reports the note is hidden (reason reported).
+ */
+export interface TeacherNoteReportRequest {
+  reason: TeacherNoteReportReason;
+}
+export interface TeacherNoteReviewItem {
+  note: TeacherNote;
+  reportCount: number;
+  /**
+   * @maxItems 4
+   */
+  reasons?:
+    | []
+    | [TeacherNoteReportReason]
+    | [TeacherNoteReportReason, TeacherNoteReportReason]
+    | [TeacherNoteReportReason, TeacherNoteReportReason, TeacherNoteReportReason]
+    | [TeacherNoteReportReason, TeacherNoteReportReason, TeacherNoteReportReason, TeacherNoteReportReason];
+  /**
+   * Former teacher's notes: when the 90-day decision window ends and the note is deleted.
+   */
+  deadline?: string;
+}
+/**
+ * GET /v1/teacher-notes/review (Circle admin).
+ */
+export interface TeacherNoteReviewResponse {
+  /**
+   * The current value of the Circle's approval switch (self-join Circles default to on).
+   */
+  requireApproval: boolean;
+  pendingApproval: TeacherNoteReviewItem[];
+  reported: TeacherNoteReviewItem[];
+  formerTeachers: TeacherNoteReviewItem[];
+}
+/**
+ * GET /v1/internal/usage?tenant=&month= (service identity only). Billing snapshot.
+ */
+export interface TeacherNoteUsageSnapshot {
+  tenantId: string;
+  month: string;
+  notesActive: number;
+  notesPublished: number;
+  audioSeconds: number;
+  audioMb: number;
+  peakNotes: number;
+  peakAudioMb: number;
+  limitHits: {
+    lesson?: number;
+    subject?: number;
+    circle?: number;
+    chars?: number;
+    lines?: number;
+    audioDisabled?: number;
+    audioSeconds?: number;
+    audioStorage?: number;
+    daily?: number;
+  };
+  reports: number;
+}
+export interface TeacherNoteVoiceCheck {
+  /**
+   * words, loudness, clipping, noise, clarity, room, pace, silence, noise_burst, length, ends, speaker, consistency, f0 (the set may grow; the app shows only the messages).
+   */
+  id: string;
+  status: 'pass' | 'warn' | 'fail' | 'skipped';
+}
+export interface TeacherNoteVoiceMessage {
+  id: string;
+  status: 'info' | 'warn' | 'fail';
+  /**
+   * Plain-language sentence in English, ready to show. The app may show it as is.
+   */
+  text: string;
+}
+export interface TeacherNoteVoiceParagraph {
+  idx: number;
+  /**
+   * missing = no recording yet; stale = the text changed after it was recorded.
+   */
+  status: 'pass' | 'warn' | 'fail' | 'missing' | 'stale';
+  takeId?: string;
+  durationMs?: number;
+  /**
+   * The service was unsure where this paragraph starts or ends; the teacher listens and confirms (POST /audio/clips/{n}/confirm-boundary).
+   */
+  needsConfirm?: boolean;
+  listened?: boolean;
+  /**
+   * Languages without a word check: the teacher ticks I listened (POST /audio/clips/{n}/listened).
+   */
+  needsListened?: boolean;
+  checks?: TeacherNoteVoiceCheck[];
+  messages?: TeacherNoteVoiceMessage[];
+  heard?: string;
+  repeatUsed?: boolean;
+  textChanged?: boolean;
+}
+/**
+ * GET /v1/teacher-notes/{id}/audio, and the 200 body of complete, recheck, confirm-boundary and listened.
+ */
+export interface TeacherNoteVoiceReport {
+  /**
+   * Derived, never stored. Publishing needs ready (or rendered after a publish). check_failed = the check service could not be reached: nothing was passed; retry.
+   */
+  state: 'empty' | 'check_failed' | 'needs_fix' | 'ready' | 'rendered';
+  paragraphs: TeacherNoteVoiceParagraph[];
+  noteStatus: 'pass' | 'warn' | 'fail';
+  totalSeconds: number;
+  limitSeconds?: number | null;
+  textChanged?: boolean;
+  takes: TeacherNoteVoiceTake[];
+  storageMb?: number;
+  /**
+   * missing:i, fail:i, text-changed:i, listen:i, extra-clip:i, too-long, check-pending.
+   */
+  blockers: string[];
+  /**
+   * Present on the answer to complete: the take just checked.
+   */
+  takeId?: string;
+}
+export interface TeacherNoteVoiceTake {
+  id: string;
+  mode: TeacherNoteVoiceMode;
+  state: 'pending' | 'uploaded' | 'checked' | 'check_failed' | 'rejected';
+  bytes?: number | null;
+  paragraphIndex?: number | null;
 }
 /**
  * The additional claims only; the token carries its other claims (sub, scope, exp, ...) unchanged. For a student token `sub` is the student's own subject id, `guardian` the parent's subject id.

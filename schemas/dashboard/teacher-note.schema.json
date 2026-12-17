@@ -1,0 +1,1150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TeacherNote",
+  "description": "Teacher note (AGB-1317, AGB-1318, contracts 2.40.0): a short note and optional own-voice recording on a lesson, shown to the Circle as \"From your teacher\". Served by gnanora-teacher-note-service behind Kong at /v1/teacher-notes. See docs/ta/gnanora-app/AGB-1317-teacher-note-v1.md.",
+  "definitions": {
+    "TeacherNoteLanguage": {
+      "title": "TeacherNoteLanguage",
+      "type": "string",
+      "enum": [
+        "en",
+        "kn",
+        "ta",
+        "te",
+        "hi"
+      ],
+      "description": "Language of one note (one language per note, shown to every student of the Circle with a chip)."
+    },
+    "TeacherNoteState": {
+      "title": "TeacherNoteState",
+      "type": "string",
+      "enum": [
+        "draft",
+        "pending_review",
+        "published",
+        "hidden",
+        "orphaned",
+        "deleted"
+      ],
+      "description": "Lifecycle state. Students only ever receive published notes."
+    },
+    "TeacherNoteHiddenReason": {
+      "title": "TeacherNoteHiddenReason",
+      "type": "string",
+      "enum": [
+        "reported",
+        "admin",
+        "teacher_left",
+        "approval_rejected"
+      ]
+    },
+    "TeacherNoteLimitScope": {
+      "title": "TeacherNoteLimitScope",
+      "type": "string",
+      "enum": [
+        "lesson",
+        "subject",
+        "circle",
+        "chars",
+        "lines",
+        "audioDisabled",
+        "audioSeconds",
+        "audioStorage",
+        "daily"
+      ],
+      "description": "Which limit was hit: notes per lesson, per subject (class + subject), per Circle; characters or lines of the text; voice not in the plan; one recording too long; Circle audio storage full; daily (a teacher's creates or uploads for one day)."
+    },
+    "TeacherNoteBody": {
+      "title": "TeacherNoteBody",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "lineCount",
+        "charCount"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 8000,
+          "description": "NFC plain text, lines separated by newline. Never HTML; links are shown as text."
+        },
+        "lineCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "charCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8000
+        }
+      }
+    },
+    "TeacherNoteAudio": {
+      "title": "TeacherNoteAudio",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "durationMs",
+        "bytes",
+        "source",
+        "provenance"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "description": "Short-lived (15 minutes) signed URL: GET /v1/teacher-notes/{id}/listen?exp=&sig=. Single Range supported (206, 416). Refused once the note is not live."
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600000
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4194304
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "recorded",
+            "uploaded"
+          ]
+        },
+        "provenance": {
+          "type": "string",
+          "const": "human-recording",
+          "description": "Always a human recording: no AI watermark, no AI generation. The card says \"Recorded by your teacher\"."
+        }
+      }
+    },
+    "TeacherNoteMark": {
+      "title": "TeacherNoteMark",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block",
+        "startMs",
+        "endMs"
+      ],
+      "properties": {
+        "block": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99
+        },
+        "startMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "endMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        }
+      },
+      "description": "Paragraph timing: block = paragraph index (lines separated by a blank line form a block; with no blank lines each line is a block). Made by the service when the note is published; the app never sends them."
+    },
+    "TeacherNote": {
+      "title": "TeacherNote",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "knowledgeId",
+        "language",
+        "state",
+        "version",
+        "body"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "knowledgeId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "language": {
+          "$ref": "#/definitions/TeacherNoteLanguage"
+        },
+        "state": {
+          "$ref": "#/definitions/TeacherNoteState"
+        },
+        "authorLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Optional display name the teacher chose; absent means \"Your teacher\". Never an email."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "For a student the published version; for the author the working version."
+        },
+        "publishedVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Author and admin only: the version students see; absent when nothing is published."
+        },
+        "hiddenReason": {
+          "$ref": "#/definitions/TeacherNoteHiddenReason"
+        },
+        "mine": {
+          "type": "boolean",
+          "description": "True when the caller is the author."
+        },
+        "body": {
+          "$ref": "#/definitions/TeacherNoteBody"
+        },
+        "audio": {
+          "$ref": "#/definitions/TeacherNoteAudio"
+        },
+        "marks": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/definitions/TeacherNoteMark"
+          }
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "AGB-1318 (2.40.0). A teacher note on a lesson. Closed object."
+    },
+    "TeacherNoteListResponse": {
+      "title": "TeacherNoteListResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "notes"
+      ],
+      "properties": {
+        "notes": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/definitions/TeacherNote"
+          }
+        }
+      },
+      "description": "GET /v1/teacher-notes?knowledgeId= (Cache-Control: private, no-store). Members get published notes (normally 0 or 1); the author also gets their own drafts. Never a 404 for \"no notes\": an empty list."
+    },
+    "CreateTeacherNoteRequest": {
+      "title": "CreateTeacherNoteRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "knowledgeId",
+        "language",
+        "text"
+      ],
+      "properties": {
+        "knowledgeId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "language": {
+          "$ref": "#/definitions/TeacherNoteLanguage"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "authorLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      },
+      "description": "POST /v1/teacher-notes. Counts against the limits immediately. On TEACHER_NOTE_LIMIT_REACHED the app keeps the typed text."
+    },
+    "SaveTeacherNoteRequest": {
+      "title": "SaveTeacherNoteRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "language",
+        "expectedVersion"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "language": {
+          "$ref": "#/definitions/TeacherNoteLanguage"
+        },
+        "authorLabel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "PUT /v1/teacher-notes/{id}. 409 TEACHER_NOTE_VERSION_CONFLICT when expectedVersion is not the working version."
+    },
+    "TeacherNoteConsentRequest": {
+      "title": "TeacherNoteConsentRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "adult": {
+          "type": "boolean",
+          "description": "The adult and own-work declaration (first note)."
+        },
+        "ownVoice": {
+          "type": "boolean",
+          "description": "The own-voice declaration (first voice use)."
+        }
+      },
+      "description": "POST /v1/teacher-notes/consent. The voice consent sheet text version."
+    },
+    "TeacherNoteConsentStatus": {
+      "title": "TeacherNoteConsentStatus",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiredVersion",
+        "given"
+      ],
+      "properties": {
+        "requiredVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "given": {
+          "type": "boolean"
+        }
+      }
+    },
+    "TeacherNoteReportReason": {
+      "title": "TeacherNoteReportReason",
+      "type": "string",
+      "enum": [
+        "inaccurate",
+        "inappropriate",
+        "not-my-teacher",
+        "other"
+      ],
+      "description": "Reason code only. No free text, so no child text is ever collected."
+    },
+    "TeacherNoteReportRequest": {
+      "title": "TeacherNoteReportRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason"
+      ],
+      "properties": {
+        "reason": {
+          "$ref": "#/definitions/TeacherNoteReportReason"
+        }
+      },
+      "description": "POST /v1/teacher-notes/{id}/report. One per member per note; at 3 distinct reports the note is hidden (reason reported)."
+    },
+    "TeacherNoteLimitValues": {
+      "title": "TeacherNoteLimitValues",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "perLesson",
+        "perSubject",
+        "perCircle",
+        "maxChars",
+        "maxLines",
+        "audioEnabled",
+        "audioMaxSeconds",
+        "audioStorageMb"
+      ],
+      "properties": {
+        "perLesson": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "null = unlimited, 0 = off"
+        },
+        "perSubject": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "null = unlimited, 0 = off"
+        },
+        "perCircle": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "null = unlimited, 0 = off"
+        },
+        "maxChars": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "null = unlimited, 0 = off"
+        },
+        "maxLines": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "null = unlimited, 0 = off"
+        },
+        "audioEnabled": {
+          "type": "integer",
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "audioMaxSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "null = unlimited, 0 = off"
+        },
+        "audioStorageMb": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "null = unlimited, 0 = off"
+        }
+      },
+      "description": "The effective value of every teachernote.<key> limit (per-Circle override, else the plan default)."
+    },
+    "TeacherNoteUsage": {
+      "title": "TeacherNoteUsage",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lesson",
+        "subject",
+        "circle",
+        "audioMb"
+      ],
+      "properties": {
+        "lesson": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "subject": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "circle": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "audioMb": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "description": "Non-deleted notes on this lesson, in this lesson's class + subject, in the Circle; audio stored. Over-limit usage after a downgrade shows as \"3 of 1\"."
+    },
+    "TeacherNoteLimits": {
+      "title": "TeacherNoteLimits",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tier",
+        "limits",
+        "usage",
+        "canAdd",
+        "canAddAudio",
+        "requireApproval",
+        "voiceConsent"
+      ],
+      "properties": {
+        "tier": {
+          "type": "string",
+          "enum": [
+            "FREE",
+            "STANDARD",
+            "PREMIUM",
+            "ENTERPRISE"
+          ]
+        },
+        "limits": {
+          "$ref": "#/definitions/TeacherNoteLimitValues"
+        },
+        "usage": {
+          "$ref": "#/definitions/TeacherNoteUsage"
+        },
+        "canAdd": {
+          "type": "boolean"
+        },
+        "canAddAudio": {
+          "type": "boolean"
+        },
+        "requireApproval": {
+          "type": "boolean",
+          "description": "Publishing goes to a Circle admin first (default on for self-join Circles)."
+        },
+        "voiceConsent": {
+          "$ref": "#/definitions/TeacherNoteConsentStatus"
+        }
+      },
+      "description": "GET /v1/teacher-notes/limits?knowledgeId= (teacher). Drives what the app shows; hide options whose limit is 0."
+    },
+    "TeacherNoteLimitDetail": {
+      "title": "TeacherNoteLimitDetail",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "limit",
+        "used"
+      ],
+      "properties": {
+        "scope": {
+          "$ref": "#/definitions/TeacherNoteLimitScope"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "used": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "description": "error.details of TEACHER_NOTE_LIMIT_REACHED (409) and TEACHER_NOTE_TEXT_INVALID (422). Units: notes, characters, lines, seconds, MB."
+    },
+    "TeacherNoteAudioInvalidDetail": {
+      "title": "TeacherNoteAudioInvalidDetail",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "not-audio",
+            "size-mismatch",
+            "checksum-mismatch",
+            "too-large"
+          ]
+        },
+        "maxBytes": {
+          "type": "integer"
+        }
+      },
+      "description": "error.details of TEACHER_NOTE_AUDIO_INVALID (422): the file is not audio, was not the size or checksum that was declared, or is over maxBytes."
+    },
+    "TeacherNoteReviewItem": {
+      "title": "TeacherNoteReviewItem",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "note",
+        "reportCount"
+      ],
+      "properties": {
+        "note": {
+          "$ref": "#/definitions/TeacherNote"
+        },
+        "reportCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reasons": {
+          "type": "array",
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/TeacherNoteReportReason"
+          }
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Former teacher's notes: when the 90-day decision window ends and the note is deleted."
+        }
+      }
+    },
+    "TeacherNoteReviewResponse": {
+      "title": "TeacherNoteReviewResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requireApproval",
+        "pendingApproval",
+        "reported",
+        "formerTeachers"
+      ],
+      "properties": {
+        "requireApproval": {
+          "type": "boolean",
+          "description": "The current value of the Circle's approval switch (self-join Circles default to on)."
+        },
+        "pendingApproval": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TeacherNoteReviewItem"
+          }
+        },
+        "reported": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TeacherNoteReviewItem"
+          }
+        },
+        "formerTeachers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TeacherNoteReviewItem"
+          }
+        }
+      },
+      "description": "GET /v1/teacher-notes/review (Circle admin)."
+    },
+    "TeacherNoteReassignRequest": {
+      "title": "TeacherNoteReassignRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "newAuthorId"
+      ],
+      "properties": {
+        "newAuthorId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      },
+      "description": "POST /v1/teacher-notes/{id}/reassign (Circle admin). The new author must be a teacher of the Circle."
+    },
+    "TeacherNoteApprovalSetting": {
+      "title": "TeacherNoteApprovalSetting",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requireApproval"
+      ],
+      "properties": {
+        "requireApproval": {
+          "type": "boolean"
+        }
+      },
+      "description": "PUT /v1/teacher-notes/settings (Circle admin): the per-Circle approval switch."
+    },
+    "TeacherNoteUsageSnapshot": {
+      "title": "TeacherNoteUsageSnapshot",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "month",
+        "notesActive",
+        "notesPublished",
+        "audioSeconds",
+        "audioMb",
+        "peakNotes",
+        "peakAudioMb",
+        "limitHits",
+        "reports"
+      ],
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "month": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+        },
+        "notesActive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notesPublished": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "audioSeconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "audioMb": {
+          "type": "number",
+          "minimum": 0
+        },
+        "peakNotes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "peakAudioMb": {
+          "type": "number",
+          "minimum": 0
+        },
+        "limitHits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "lesson": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "subject": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "circle": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "chars": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "lines": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "audioDisabled": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "audioSeconds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "audioStorage": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "daily": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "reports": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "description": "GET /v1/internal/usage?tenant=&month= (service identity only). Billing snapshot."
+    },
+    "EffectiveLimitsRequest": {
+      "title": "EffectiveLimitsRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "prefix"
+      ],
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "prefix": {
+          "type": "string",
+          "pattern": "^[a-z]+\\.$"
+        }
+      },
+      "description": "Internal, user-management: POST /api/v1/entitlements/limits (scope entitlements:limits). No counter is touched."
+    },
+    "EffectiveLimitsResponse": {
+      "title": "EffectiveLimitsResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "tier",
+        "limits"
+      ],
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "FREE",
+            "STANDARD",
+            "PREMIUM",
+            "ENTERPRISE"
+          ]
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "description": "Key without the prefix -> effective value; Circle override wins over the tier default."
+        }
+      }
+    },
+    "TeacherNoteVoiceMode": {
+      "title": "TeacherNoteVoiceMode",
+      "type": "string",
+      "enum": [
+        "guided",
+        "full",
+        "upload"
+      ],
+      "description": "guided = one take per paragraph; full = one long take recorded in the app; upload = a finished file picked by the teacher. full and upload are cut into paragraphs by the service."
+    },
+    "CreateTeacherNoteTakeRequest": {
+      "title": "CreateTeacherNoteTakeRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "mime",
+        "bytes"
+      ],
+      "properties": {
+        "mode": {
+          "$ref": "#/definitions/TeacherNoteVoiceMode"
+        },
+        "mime": {
+          "type": "string",
+          "enum": [
+            "audio/wav",
+            "audio/x-wav",
+            "audio/mp4",
+            "audio/m4a",
+            "audio/x-m4a",
+            "audio/mpeg",
+            "audio/mp3",
+            "audio/webm",
+            "audio/ogg"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 26214400
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "paragraphIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99,
+          "description": "Required when mode is guided."
+        }
+      },
+      "description": "POST /v1/teacher-notes/{id}/audio/takes. Needs the adult and own-voice declaration."
+    },
+    "CreateTeacherNoteTakeResponse": {
+      "title": "CreateTeacherNoteTakeResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "takeId",
+        "uploadUrl",
+        "expires",
+        "maxBytes"
+      ],
+      "properties": {
+        "takeId": {
+          "type": "string",
+          "pattern": "^tk_[0-9A-Za-z]+$"
+        },
+        "uploadUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "description": "PUT the original bytes here with the teacher's bearer token (through the gateway). Then POST /audio/takes/{takeId}/complete."
+        },
+        "expires": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "maxBytes": {
+          "type": "integer"
+        }
+      },
+      "description": "201 body of POST /v1/teacher-notes/{id}/audio/takes."
+    },
+    "TeacherNoteVoiceCheck": {
+      "title": "TeacherNoteVoiceCheck",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "words, loudness, clipping, noise, clarity, room, pace, silence, noise_burst, length, ends, speaker, consistency, f0 (the set may grow; the app shows only the messages)."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "warn",
+            "fail",
+            "skipped"
+          ]
+        }
+      }
+    },
+    "TeacherNoteVoiceMessage": {
+      "title": "TeacherNoteVoiceMessage",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "info",
+            "warn",
+            "fail"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Plain-language sentence in English, ready to show. The app may show it as is."
+        }
+      }
+    },
+    "TeacherNoteVoiceParagraph": {
+      "title": "TeacherNoteVoiceParagraph",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idx",
+        "status"
+      ],
+      "properties": {
+        "idx": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "warn",
+            "fail",
+            "missing",
+            "stale"
+          ],
+          "description": "missing = no recording yet; stale = the text changed after it was recorded."
+        },
+        "takeId": {
+          "type": "string"
+        },
+        "durationMs": {
+          "type": "integer"
+        },
+        "needsConfirm": {
+          "type": "boolean",
+          "description": "The service was unsure where this paragraph starts or ends; the teacher listens and confirms (POST /audio/clips/{n}/confirm-boundary)."
+        },
+        "listened": {
+          "type": "boolean"
+        },
+        "needsListened": {
+          "type": "boolean",
+          "description": "Languages without a word check: the teacher ticks I listened (POST /audio/clips/{n}/listened)."
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TeacherNoteVoiceCheck"
+          }
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TeacherNoteVoiceMessage"
+          }
+        },
+        "heard": {
+          "type": "string"
+        },
+        "repeatUsed": {
+          "type": "boolean"
+        },
+        "textChanged": {
+          "type": "boolean"
+        }
+      }
+    },
+    "TeacherNoteVoiceTake": {
+      "title": "TeacherNoteVoiceTake",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "mode",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/definitions/TeacherNoteVoiceMode"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "uploaded",
+            "checked",
+            "check_failed",
+            "rejected"
+          ]
+        },
+        "bytes": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "paragraphIndex": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "TeacherNoteVoiceReport": {
+      "title": "TeacherNoteVoiceReport",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "paragraphs",
+        "noteStatus",
+        "totalSeconds",
+        "takes",
+        "blockers"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "empty",
+            "check_failed",
+            "needs_fix",
+            "ready",
+            "rendered"
+          ],
+          "description": "Derived, never stored. Publishing needs ready (or rendered after a publish). check_failed = the check service could not be reached: nothing was passed; retry."
+        },
+        "paragraphs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TeacherNoteVoiceParagraph"
+          }
+        },
+        "noteStatus": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "warn",
+            "fail"
+          ]
+        },
+        "totalSeconds": {
+          "type": "number"
+        },
+        "limitSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "textChanged": {
+          "type": "boolean"
+        },
+        "takes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TeacherNoteVoiceTake"
+          }
+        },
+        "storageMb": {
+          "type": "number"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "missing:i, fail:i, text-changed:i, listen:i, extra-clip:i, too-long, check-pending."
+        },
+        "takeId": {
+          "type": "string",
+          "description": "Present on the answer to complete: the take just checked."
+        }
+      },
+      "description": "GET /v1/teacher-notes/{id}/audio, and the 200 body of complete, recheck, confirm-boundary and listened."
+    }
+  }
+}

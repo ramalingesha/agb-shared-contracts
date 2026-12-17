@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.40.0] - 2026-12-16
+
+### Added (AGB-1318, teacher note, epic AGB-1317; strictly additive: one new schema file and nine appended error codes; no existing schema, example or `required` list changes)
+
+- Voice (addendum, AGB-1321/1335): lossless takes, per-paragraph clips and a per-clip validation report replace the single MP3 upload. Added `CreateTeacherNoteTakeRequest`/`CreateTeacherNoteTakeResponse`, `TeacherNoteVoiceMode`, `TeacherNoteVoiceReport` (+ paragraph, check, message, take) and the codes `TEACHER_NOTE_AUDIO_NOT_READY` (409) and `TEACHER_NOTE_CHECK_FAILED` (503). `TeacherNoteMarksRequest` was removed before first publication (the service makes the marks at publish). Playback is `GET /v1/teacher-notes/{id}/listen?exp=&sig=`. 2.40.0 is not yet published, so this is the same version.
+- New `schemas/dashboard/teacher-note.schema.json` (packaged with the dashboard area, like `class-view`): `TeacherNote` (closed; audio `provenance` is always `human-recording`), `TeacherNoteListResponse`, `CreateTeacherNoteRequest`, `SaveTeacherNoteRequest`, `TeacherNoteMarksRequest`, `TeacherNoteConsentRequest`/`TeacherNoteConsentStatus`, `TeacherNoteReportRequest` (reason code only, no free text), `TeacherNoteLimitValues`, `TeacherNoteUsage`, `TeacherNoteLimits`, `TeacherNoteLimitDetail`, `TeacherNoteAudioInvalidDetail`, `TeacherNoteReviewItem`/`TeacherNoteReviewResponse`, `TeacherNoteReassignRequest`, `TeacherNoteApprovalSetting`, `TeacherNoteUsageSnapshot` (internal billing) and the user-management `EffectiveLimitsRequest`/`EffectiveLimitsResponse`.
+- Error codes appended to `dashboard-errors.json`: `TEACHER_NOTE_LIMIT_REACHED` (409), `TEACHER_NOTE_FEATURE_OFF` (404), `TEACHER_NOTE_AUDIO_INVALID` (422), `TEACHER_NOTE_CONSENT_REQUIRED` (428), `TEACHER_NOTE_NOT_TEACHER` (403), `TEACHER_NOTE_VERSION_CONFLICT` (409), `TEACHER_NOTE_TEXT_INVALID` (422), `TEACHER_NOTE_PLAN_UNAVAILABLE` (503), `TEACHER_NOTE_STATE_INVALID` (409).
+- `TeacherNoteLimitScope` includes `daily` (a teacher's daily cap on creates and uploads, 20 and 10 by default).
+- Examples (valid and invalid), tests including an additive check against the 2.39.0 tag, generated `types/dashboard/index.d.ts`.
+- Open questions answered with the TA's recommended defaults (plan table as proposed, new Worker with D1 + R2, Circle-admin approval switch for self-join Circles, not "sharing" under D105, one language per note, web-only recording, no C2PA in v1).
+- **Not published and not tagged**: publish by hand with the owner's OK (after 2.36.0 to 2.39.0 if they are still unpublished).
+
 ## [2.39.0] - 2026-12-09
 
 ### Changed (AGB-1120, guardian age band and PIN verify converge on what user-management ships; **flagged minor: two published enums are narrowed**; not otherwise breaking)

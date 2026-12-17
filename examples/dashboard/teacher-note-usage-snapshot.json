@@ -1,0 +1,15 @@
+{
+  "tenantId": "tnt_01HZX3",
+  "month": "2026-12",
+  "notesActive": 4,
+  "notesPublished": 3,
+  "audioSeconds": 310,
+  "audioMb": 2.8,
+  "peakNotes": 5,
+  "peakAudioMb": 3.4,
+  "limitHits": {
+    "lesson": 2,
+    "subject": 1
+  },
+  "reports": 0
+}
