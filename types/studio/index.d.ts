@@ -1135,7 +1135,7 @@ export interface StudioPractice {
   questions: {
     questionId: string;
     order: number;
-    kind: 'mcq' | 'true-false' | 'odd-one-out' | 'short' | 'long' | 'fill-blank' | 'activity' | 'personal';
+    kind: 'mcq' | 'true-false' | 'odd-one-out' | 'short' | 'long' | 'fill-blank' | 'activity' | 'personal' | 'number';
     /**
      * The book's question number, when it is a book question.
      */

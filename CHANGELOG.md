@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added (AGB-1442, number-entry practice questions; strictly additive, not published)
 
 - `QaKind` gains `number`: the learner types a number and it is checked exactly. New optional `numberAnswer` on `qa` blocks (`NumberAnswer`: `value`, optional `accepted`, `unit`, and `wrongHints`, a map from a known wrong value to a short plain-words hint). `numberAnswer` is required when `kind` is `number` (a new `if/then` beside the activity one). `answer` stays the model answer in words, so older readers show the answer as for any other question.
+- Studio `practice.schema.json`: the practice list `kind` enum gains `number`, so the content engine's Practice list can hold a number question (additive: every earlier value still validates).
 - Example `block-qa-number.json` (4,003 − 1,265 = 2,738 with three known slips) and two invalid examples.
 - **Not published and not tagged**: publish by hand with the owner's OK.
 

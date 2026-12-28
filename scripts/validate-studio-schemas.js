@@ -214,6 +214,11 @@ test('gate-index accepts the items gate; item-keys needs sections (2.11.0)', () 
   expectInvalid('item-keys', k, 'required', 'sections');
 });
 
+test('practice: a number question is a valid kind (2.41.0, AGB-1442)', () => {
+  const ok = example('practice'); ok.questions[0].kind = 'number';
+  expectValid('practice', ok);
+});
+
 test('practice: ids only, no question or answer text (2.11.0)', () => {
   const withText = example('practice'); withText.questions[0].question = 'What is a cycle?';
   expectInvalid('practice', withText, 'additionalProperties', 'question');
