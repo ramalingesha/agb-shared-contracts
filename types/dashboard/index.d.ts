@@ -4608,7 +4608,7 @@ export interface TeacherNoteConsentStatus {
   given: boolean;
 }
 /**
- * error.details of TEACHER_NOTE_LIMIT_REACHED (409) and TEACHER_NOTE_TEXT_INVALID (422). Units: notes, characters, lines, seconds, MB. `limit` and `used` are numbers, not only integers: the audioStorage scope reports megabytes with a fraction.
+ * error.details of TEACHER_NOTE_LIMIT_REACHED (409) and TEACHER_NOTE_TEXT_INVALID (422). Units: notes, characters, lines, seconds, MB. `used` is always a whole number. `limit` is a whole number for every scope except `audioStorage`, which is a plan value in megabytes and may have a fraction (the Worker passes the plan value through); the generated type is `number` because a type cannot express this, the schema enforces it.
  */
 export interface TeacherNoteLimitDetail {
   scope: TeacherNoteLimitScope;

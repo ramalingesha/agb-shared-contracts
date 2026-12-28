@@ -1415,6 +1415,13 @@ test('2.40.0 (AGB-1318): a report carries a reason code only (no free text, so n
 test('2.40.0 (AGB-1318, AGB-1442 review): error details exactly as the teacher-note Worker sends them', () => {
   // taken from the Worker's own tests (AGB-1320 to AGB-1335), not invented
   valid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'audioStorage', limit: 0.00057220458984375, used: 1 }); // megabytes: a fraction is real
+  valid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'audioStorage', limit: 50, used: 51 });
+  // counts stay whole numbers: only the audioStorage limit (megabytes) may have a fraction, and `used` never does
+  for (const scope of ['lesson', 'subject', 'circle', 'chars', 'lines', 'audioDisabled', 'audioSeconds', 'daily']) {
+    invalid('teacher-note', 'TeacherNoteLimitDetail', { scope, limit: 2.5, used: 1 }, 'type');
+    valid('teacher-note', 'TeacherNoteLimitDetail', { scope, limit: 3, used: 3 });
+  }
+  invalid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'audioStorage', limit: 50, used: 1.5 }, 'type');
   valid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'chars', limit: 2500, used: 2501 });
   invalid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'chars', limit: -1, used: 1 }, 'minimum');
   valid('teacher-note', 'TeacherNoteAudioInvalidDetail', { reason: 'size-mismatch', expected: 400, got: 399 });
