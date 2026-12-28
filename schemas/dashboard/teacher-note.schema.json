@@ -541,15 +541,15 @@
           "$ref": "#/definitions/TeacherNoteLimitScope"
         },
         "limit": {
-          "type": "integer",
+          "type": "number",
           "minimum": 0
         },
         "used": {
-          "type": "integer",
+          "type": "number",
           "minimum": 0
         }
       },
-      "description": "error.details of TEACHER_NOTE_LIMIT_REACHED (409) and TEACHER_NOTE_TEXT_INVALID (422). Units: notes, characters, lines, seconds, MB."
+      "description": "error.details of TEACHER_NOTE_LIMIT_REACHED (409) and TEACHER_NOTE_TEXT_INVALID (422). Units: notes, characters, lines, seconds, MB. `limit` and `used` are numbers, not only integers: the audioStorage scope reports megabytes with a fraction."
     },
     "TeacherNoteAudioInvalidDetail": {
       "title": "TeacherNoteAudioInvalidDetail",
@@ -565,14 +565,44 @@
             "not-audio",
             "size-mismatch",
             "checksum-mismatch",
-            "too-large"
+            "too-large",
+            "language-unsupported"
           ]
         },
         "maxBytes": {
           "type": "integer"
+        },
+        "expected": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "size-mismatch on upload: the byte count that was declared."
+        },
+        "got": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "size-mismatch on upload: the byte count that arrived."
         }
       },
-      "description": "error.details of TEACHER_NOTE_AUDIO_INVALID (422): the file is not audio, was not the size or checksum that was declared, or is over maxBytes."
+      "description": "error.details of TEACHER_NOTE_AUDIO_INVALID (422): the file is not audio, was not the size or checksum that was declared, is over maxBytes (upload: `expected` and `got` bytes on a size mismatch), or the note language cannot be split into paragraph clips (`language-unsupported`)."
+    },
+    "TeacherNoteTextInvalidDetail": {
+      "title": "TeacherNoteTextInvalidDetail",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "empty",
+            "control",
+            "markup"
+          ]
+        }
+      },
+      "description": "error.details of TEACHER_NOTE_TEXT_INVALID (422) when the text itself is refused: empty, control characters, or markup. A text over a limit uses TeacherNoteLimitDetail (scope chars or lines) instead."
     },
     "TeacherNoteReviewItem": {
       "title": "TeacherNoteReviewItem",
@@ -770,7 +800,7 @@
           "minimum": 0
         }
       },
-      "description": "GET /v1/internal/usage?tenant=&month= (service identity only). Billing snapshot."
+      "description": "GET /v1/service/usage?tenant=&month=YYYY-MM (service identity only). Billing snapshot."
     },
     "EffectiveLimitsRequest": {
       "title": "EffectiveLimitsRequest",

@@ -1412,6 +1412,20 @@ test('2.40.0 (AGB-1318): a report carries a reason code only (no free text, so n
   assert.deepEqual(schema.definitions.TeacherNoteReportReason.enum, ['inaccurate', 'inappropriate', 'not-my-teacher', 'other']);
 });
 
+test('2.40.0 (AGB-1318, AGB-1442 review): error details exactly as the teacher-note Worker sends them', () => {
+  // taken from the Worker's own tests (AGB-1320 to AGB-1335), not invented
+  valid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'audioStorage', limit: 0.00057220458984375, used: 1 }); // megabytes: a fraction is real
+  valid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'chars', limit: 2500, used: 2501 });
+  invalid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'chars', limit: -1, used: 1 }, 'minimum');
+  valid('teacher-note', 'TeacherNoteAudioInvalidDetail', { reason: 'size-mismatch', expected: 400, got: 399 });
+  valid('teacher-note', 'TeacherNoteAudioInvalidDetail', { reason: 'too-large', maxBytes: 26214400 });
+  valid('teacher-note', 'TeacherNoteAudioInvalidDetail', { reason: 'language-unsupported' });
+  invalid('teacher-note', 'TeacherNoteAudioInvalidDetail', { reason: 'other' }, 'enum');
+  for (const reason of ['empty', 'control', 'markup']) valid('teacher-note', 'TeacherNoteTextInvalidDetail', { reason });
+  invalid('teacher-note', 'TeacherNoteTextInvalidDetail', { reason: 'long' }, 'enum');
+  invalid('teacher-note', 'TeacherNoteTextInvalidDetail', { reason: 'empty', extra: 1 }, 'additionalProperties');
+});
+
 test('2.40.0 (AGB-1318): limits shape: null is unlimited, audioEnabled is 0 or 1, scopes are the TA list', () => {
   valid('teacher-note', 'TeacherNoteLimits', example('teacher-note-limits'));
   const l = example('teacher-note-limits'); l.limits.perCircle = null; l.limits.audioStorageMb = null;

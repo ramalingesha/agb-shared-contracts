@@ -524,6 +524,7 @@ export interface DashboardContracts {
   TeacherNoteReviewItem?: TeacherNoteReviewItem;
   TeacherNoteReviewResponse?: TeacherNoteReviewResponse;
   TeacherNoteState?: TeacherNoteState;
+  TeacherNoteTextInvalidDetail?: TeacherNoteTextInvalidDetail;
   TeacherNoteUsage?: TeacherNoteUsage;
   TeacherNoteUsageSnapshot?: TeacherNoteUsageSnapshot;
   TeacherNoteVoiceCheck?: TeacherNoteVoiceCheck;
@@ -4574,11 +4575,19 @@ export interface TeacherNoteApprovalSetting {
   requireApproval: boolean;
 }
 /**
- * error.details of TEACHER_NOTE_AUDIO_INVALID (422): the file is not audio, was not the size or checksum that was declared, or is over maxBytes.
+ * error.details of TEACHER_NOTE_AUDIO_INVALID (422): the file is not audio, was not the size or checksum that was declared, is over maxBytes (upload: `expected` and `got` bytes on a size mismatch), or the note language cannot be split into paragraph clips (`language-unsupported`).
  */
 export interface TeacherNoteAudioInvalidDetail {
-  reason: 'not-audio' | 'size-mismatch' | 'checksum-mismatch' | 'too-large';
+  reason: 'not-audio' | 'size-mismatch' | 'checksum-mismatch' | 'too-large' | 'language-unsupported';
   maxBytes?: number;
+  /**
+   * size-mismatch on upload: the byte count that was declared.
+   */
+  expected?: number;
+  /**
+   * size-mismatch on upload: the byte count that arrived.
+   */
+  got?: number;
 }
 /**
  * POST /v1/teacher-notes/consent. The voice consent sheet text version.
@@ -4599,7 +4608,7 @@ export interface TeacherNoteConsentStatus {
   given: boolean;
 }
 /**
- * error.details of TEACHER_NOTE_LIMIT_REACHED (409) and TEACHER_NOTE_TEXT_INVALID (422). Units: notes, characters, lines, seconds, MB.
+ * error.details of TEACHER_NOTE_LIMIT_REACHED (409) and TEACHER_NOTE_TEXT_INVALID (422). Units: notes, characters, lines, seconds, MB. `limit` and `used` are numbers, not only integers: the audioStorage scope reports megabytes with a fraction.
  */
 export interface TeacherNoteLimitDetail {
   scope: TeacherNoteLimitScope;
@@ -4922,7 +4931,13 @@ export interface TeacherNoteReviewResponse {
   formerTeachers: TeacherNoteReviewItem[];
 }
 /**
- * GET /v1/internal/usage?tenant=&month= (service identity only). Billing snapshot.
+ * error.details of TEACHER_NOTE_TEXT_INVALID (422) when the text itself is refused: empty, control characters, or markup. A text over a limit uses TeacherNoteLimitDetail (scope chars or lines) instead.
+ */
+export interface TeacherNoteTextInvalidDetail {
+  reason: 'empty' | 'control' | 'markup';
+}
+/**
+ * GET /v1/service/usage?tenant=&month=YYYY-MM (service identity only). Billing snapshot.
  */
 export interface TeacherNoteUsageSnapshot {
   tenantId: string;
