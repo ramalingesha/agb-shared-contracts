@@ -18,9 +18,7 @@ import type { MediaRef } from './media';
  * This interface was referenced by `GnanoraKnowledgeAPIContract`'s JSON-Schema
  * via the `definition` "Block".
  */
-export type Block = {
-  [k: string]: unknown;
-} & {
+export interface Block {
   /**
    * Stable across styles and languages. A split block emits sub-blocks inheriting this id with a `-1`, `-2` suffix.
    */
@@ -137,7 +135,7 @@ export type Block = {
    * `qa` blocks only (2.22.0, AGB-1099): what the question tests (`gets-it`, `remembers` or `can-use`). Optional; content tag only, the progress service does not read it yet.
    */
   tests?: QuestionTest;
-};
+}
 /**
  * A presentation slide. The speaker notes are the text spine (G19).
  *

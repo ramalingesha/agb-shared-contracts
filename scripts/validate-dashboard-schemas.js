@@ -1273,10 +1273,7 @@ function stripNumberEntry(schema) {
   delete d.Block.properties.numberAnswer;
   d.QaKind.enum = d.QaKind.enum.filter((k) => k !== 'number');
   d.QaKind.description = d.QaKind.description.replace(/ `number` \(2\.41\.0.*?in words\./, '');
-  const [activity] = d.Block.allOf;
-  delete d.Block.allOf;
-  d.Block.if = activity.if;
-  d.Block.then = activity.then;
+  delete d.Block.else; // the number rule sits in `else` of the activity rule, so the generated `Block` stays an interface
 }
 
 test('2.38.0 is purely additive against the 2.37.0 tag: one new schema file, two appended error codes, every other schema and example byte-identical', () => {

@@ -400,16 +400,12 @@
           "description": "`qa` blocks only (2.22.0, AGB-1099): what the question tests (`gets-it`, `remembers` or `can-use`). Optional; content tag only, the progress service does not read it yet."
         }
       },
-      "allOf": [
-        {
-          "if": { "properties": { "type": { "const": "activity" } }, "required": ["type"] },
-          "then": { "required": ["activity"] }
-        },
-        {
-          "if": { "properties": { "kind": { "const": "number" } }, "required": ["kind"] },
-          "then": { "required": ["numberAnswer"] }
-        }
-      ]
+      "if": { "properties": { "type": { "const": "activity" } }, "required": ["type"] },
+      "then": { "required": ["activity"] },
+      "else": {
+        "if": { "properties": { "kind": { "const": "number" } }, "required": ["kind"] },
+        "then": { "required": ["numberAnswer"] }
+      }
     },
 
     "MediaRef": {
