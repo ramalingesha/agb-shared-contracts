@@ -95,6 +95,37 @@
       }
     },
 
+    "NumberAnswer": {
+      "type": "object",
+      "description": "2.41.0 (AGB-1442): how a `qa` block with `kind: number` is checked. The learner types a number; it is compared exactly (no rounding, no tolerance) after spaces, digit grouping (1,234 / 1 234 / Indian 1,00,000), leading zeros, a trailing unit and fullwidth digits are normalised away. Numbers are strings so that nothing is lost to floating point.",
+      "required": ["value"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "description": "The correct value in plain digits, no grouping, e.g. `2738` or `0.5`."
+        },
+        "accepted": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^-?[0-9]+(\\.[0-9]+)?$" },
+          "description": "Other values that are also right (for example the same quantity in another unit). Same format as `value`."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "A label shown beside the input, e.g. `cm` or `rupees`. A learner may type it after the number; it is ignored."
+        },
+        "wrongHints": {
+          "type": "object",
+          "propertyNames": { "pattern": "^-?[0-9]+(\\.[0-9]+)?$" },
+          "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "description": "A known wrong value mapped to a short plain-words hint that names the slip (e.g. `3848`: `You added where the bottom digit was larger. Look at the ones column again.`). Shown only when the learner types exactly that value."
+        }
+      }
+    },
+
     "ActivitySource": {
       "type": "object",
       "description": "2.22.0 (AGB-1099): where an activity comes from, credited.",
@@ -173,9 +204,10 @@
         "short",
         "long",
         "activity",
-        "personal"
+        "personal",
+        "number"
       ],
-      "description": "What a `qa` block asks for (AGB-672). `check`: a 'Before you start' question whose answer says where to read if unsure. `explain-back`: the learner explains it in their own words, with `listenFor` as the checklist. The rest follow the source book's question types. Absent: an in-section practice question."
+      "description": "What a `qa` block asks for (AGB-672). `number` (2.41.0, AGB-1442): the learner types a number, checked exactly against `numberAnswer`; `answer` is still the model answer in words. `check`: a 'Before you start' question whose answer says where to read if unsure. `explain-back`: the learner explains it in their own words, with `listenFor` as the checklist. The rest follow the source book's question types. Absent: an in-section practice question."
     },
 
     "Audience": {
@@ -350,6 +382,10 @@
           "allOf": [{ "$ref": "#/definitions/Activity" }],
           "description": "`activity` blocks only (2.22.0, AGB-1099): the activity card. Required when `type` is `activity`."
         },
+        "numberAnswer": {
+          "allOf": [{ "$ref": "#/definitions/NumberAnswer" }],
+          "description": "`qa` blocks with `kind: number` only (2.41.0, AGB-1442): the value to match, accepted forms, unit and known wrong-answer hints. Required for `kind: number`."
+        },
         "mixUpMatches": {
           "type": "array",
           "items": { "$ref": "#/definitions/MixUpMatch" },
@@ -365,7 +401,11 @@
         }
       },
       "if": { "properties": { "type": { "const": "activity" } }, "required": ["type"] },
-      "then": { "required": ["activity"] }
+      "then": { "required": ["activity"] },
+      "else": {
+        "if": { "properties": { "kind": { "const": "number" } }, "required": ["kind"] },
+        "then": { "required": ["numberAnswer"] }
+      }
     },
 
     "MediaRef": {

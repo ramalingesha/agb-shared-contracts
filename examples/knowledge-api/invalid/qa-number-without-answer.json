@@ -1,0 +1,7 @@
+{
+  "id": "s3-sub1",
+  "type": "qa",
+  "kind": "number",
+  "text": "4,003 − 1,265 = ?",
+  "answer": "2,738"
+}

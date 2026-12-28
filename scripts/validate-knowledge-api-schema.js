@@ -175,6 +175,7 @@ function validateExamples222(schema) {
     'block-qa-mixup.json': 'Block',
     'block-qa-true-false-mixup.json': 'Block',
     'block-qa-new-case.json': 'Block',
+    'block-qa-number.json': 'Block',
     'knowledge-builds-on.json': 'Knowledge',
   };
   for (const [file, definition] of Object.entries(valid)) {
@@ -195,6 +196,8 @@ function validateExamples222(schema) {
     'qa-mixup-id-not-string.json': ['Block', 'mixUpId'],
     'qa-mixup-negative-option.json': ['Block', 'option'],
     'qa-newcase-not-boolean.json': ['Block', 'newCase'],
+    'qa-number-without-answer.json': ['Block', 'numberAnswer'],
+    'qa-number-hint-key-not-number.json': ['Block', 'wrongHints'],
     'knowledge-builds-on-not-list.json': ['Knowledge', 'buildsOn'],
     'section-expected-seconds-zero.json': ['Knowledge', 'expectedSeconds'],
   };

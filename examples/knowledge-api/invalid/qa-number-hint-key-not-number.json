@@ -1,0 +1,8 @@
+{
+  "id": "s3-sub1",
+  "type": "qa",
+  "kind": "number",
+  "text": "4,003 − 1,265 = ?",
+  "answer": "2,738",
+  "numberAnswer": { "value": "2738", "wrongHints": { "about 3848": "Added instead of taking away." } }
+}

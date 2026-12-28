@@ -1266,6 +1266,16 @@ test('2.38.0 (AGB-1080) error codes: CLASS_VIEW_UNAVAILABLE 503 and CLASS_TOO_LA
   assert.equal(list.some((c) => /^CLASS_VIEW_(NOT_FOUND|FORBIDDEN)/.test(c.code)), false, 'every access refusal is a plain 404 with no code');
 });
 
+// 2.41.0 (AGB-1442): remove exactly what number entry added to knowledge-api.schema.json, so the comparison with the 2.37.0 tag shows nothing else moved.
+function stripNumberEntry(schema) {
+  const d = schema.definitions;
+  delete d.NumberAnswer;
+  delete d.Block.properties.numberAnswer;
+  d.QaKind.enum = d.QaKind.enum.filter((k) => k !== 'number');
+  d.QaKind.description = d.QaKind.description.replace(/ `number` \(2\.41\.0.*?in words\./, '');
+  delete d.Block.else; // the number rule sits in `else` of the activity rule, so the generated `Block` stays an interface
+}
+
 test('2.38.0 is purely additive against the 2.37.0 tag: one new schema file, two appended error codes, every other schema and example byte-identical', () => {
   const git = require('node:child_process');
   const show = (file) => {
@@ -1291,6 +1301,7 @@ test('2.38.0 is purely additive against the 2.37.0 tag: one new schema file, two
   for (const f of ['error-codes.json', 'api-response-schema.json', 'knowledge-api.schema.json']) {
     const old = JSON.parse(show(f)); const now = readJson(path.join(ROOT, f));
     if ('version' in old) { old.version = now.version; }
+    if (f === 'knowledge-api.schema.json') stripNumberEntry(now); // 2.41.0 (AGB-1442): the only knowledge-api change since 2.37.0, proven additive here
     assert.deepEqual(now, old, `${f} changed beyond its version`);
   }
 });
@@ -1399,6 +1410,27 @@ test('2.40.0 (AGB-1318): a report carries a reason code only (no free text, so n
   invalid('teacher-note', 'TeacherNoteReportRequest', invalidExample('teacher-note-report-bad-reason'), 'enum');
   const schema = readJson(path.join(SCHEMA_DIR, 'teacher-note.schema.json'));
   assert.deepEqual(schema.definitions.TeacherNoteReportReason.enum, ['inaccurate', 'inappropriate', 'not-my-teacher', 'other']);
+});
+
+test('2.40.0 (AGB-1318, AGB-1442 review): error details exactly as the teacher-note Worker sends them', () => {
+  // taken from the Worker's own tests (AGB-1320 to AGB-1335), not invented
+  valid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'audioStorage', limit: 0.00057220458984375, used: 1 }); // megabytes: a fraction is real
+  valid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'audioStorage', limit: 50, used: 51 });
+  // counts stay whole numbers: only the audioStorage limit (megabytes) may have a fraction, and `used` never does
+  for (const scope of ['lesson', 'subject', 'circle', 'chars', 'lines', 'audioDisabled', 'audioSeconds', 'daily']) {
+    invalid('teacher-note', 'TeacherNoteLimitDetail', { scope, limit: 2.5, used: 1 }, 'type');
+    valid('teacher-note', 'TeacherNoteLimitDetail', { scope, limit: 3, used: 3 });
+  }
+  invalid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'audioStorage', limit: 50, used: 1.5 }, 'type');
+  valid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'chars', limit: 2500, used: 2501 });
+  invalid('teacher-note', 'TeacherNoteLimitDetail', { scope: 'chars', limit: -1, used: 1 }, 'minimum');
+  valid('teacher-note', 'TeacherNoteAudioInvalidDetail', { reason: 'size-mismatch', expected: 400, got: 399 });
+  valid('teacher-note', 'TeacherNoteAudioInvalidDetail', { reason: 'too-large', maxBytes: 26214400 });
+  valid('teacher-note', 'TeacherNoteAudioInvalidDetail', { reason: 'language-unsupported' });
+  invalid('teacher-note', 'TeacherNoteAudioInvalidDetail', { reason: 'other' }, 'enum');
+  for (const reason of ['empty', 'control', 'markup']) valid('teacher-note', 'TeacherNoteTextInvalidDetail', { reason });
+  invalid('teacher-note', 'TeacherNoteTextInvalidDetail', { reason: 'long' }, 'enum');
+  invalid('teacher-note', 'TeacherNoteTextInvalidDetail', { reason: 'empty', extra: 1 }, 'additionalProperties');
 });
 
 test('2.40.0 (AGB-1318): limits shape: null is unlimited, audioEnabled is 0 or 1, scopes are the TA list', () => {
