@@ -1266,6 +1266,19 @@ test('2.38.0 (AGB-1080) error codes: CLASS_VIEW_UNAVAILABLE 503 and CLASS_TOO_LA
   assert.equal(list.some((c) => /^CLASS_VIEW_(NOT_FOUND|FORBIDDEN)/.test(c.code)), false, 'every access refusal is a plain 404 with no code');
 });
 
+// 2.41.0 (AGB-1442): remove exactly what number entry added to knowledge-api.schema.json, so the comparison with the 2.37.0 tag shows nothing else moved.
+function stripNumberEntry(schema) {
+  const d = schema.definitions;
+  delete d.NumberAnswer;
+  delete d.Block.properties.numberAnswer;
+  d.QaKind.enum = d.QaKind.enum.filter((k) => k !== 'number');
+  d.QaKind.description = d.QaKind.description.replace(/ `number` \(2\.41\.0.*?in words\./, '');
+  const [activity] = d.Block.allOf;
+  delete d.Block.allOf;
+  d.Block.if = activity.if;
+  d.Block.then = activity.then;
+}
+
 test('2.38.0 is purely additive against the 2.37.0 tag: one new schema file, two appended error codes, every other schema and example byte-identical', () => {
   const git = require('node:child_process');
   const show = (file) => {
@@ -1291,6 +1304,7 @@ test('2.38.0 is purely additive against the 2.37.0 tag: one new schema file, two
   for (const f of ['error-codes.json', 'api-response-schema.json', 'knowledge-api.schema.json']) {
     const old = JSON.parse(show(f)); const now = readJson(path.join(ROOT, f));
     if ('version' in old) { old.version = now.version; }
+    if (f === 'knowledge-api.schema.json') stripNumberEntry(now); // 2.41.0 (AGB-1442): the only knowledge-api change since 2.37.0, proven additive here
     assert.deepEqual(now, old, `${f} changed beyond its version`);
   }
 });

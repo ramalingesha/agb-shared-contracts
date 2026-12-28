@@ -1,0 +1,18 @@
+{
+  "id": "s3-sub1",
+  "type": "qa",
+  "sectionId": "s3",
+  "kind": "number",
+  "text": "A school library has 4,003 books. 1,265 are lent out. How many are on the shelves?",
+  "answer": "2,738 books.",
+  "numberAnswer": {
+    "value": "2738",
+    "unit": "books",
+    "wrongHints": {
+      "3848": "That looks like you added the two numbers. Here we take away.",
+      "3262": "Each column took the smaller digit from the larger one. Check the columns where you need to regroup (borrow).",
+      "2848": "The hundreds column went wrong: after regrouping it has one less to give."
+    }
+  },
+  "sectionRefs": ["s3"]
+}

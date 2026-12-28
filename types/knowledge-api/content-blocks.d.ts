@@ -18,7 +18,9 @@ import type { MediaRef } from './media';
  * This interface was referenced by `GnanoraKnowledgeAPIContract`'s JSON-Schema
  * via the `definition` "Block".
  */
-export interface Block {
+export type Block = {
+  [k: string]: unknown;
+} & {
   /**
    * Stable across styles and languages. A split block emits sub-blocks inheriting this id with a `-1`, `-2` suffix.
    */
@@ -120,6 +122,10 @@ export interface Block {
    */
   activity?: Activity;
   /**
+   * `qa` blocks with `kind: number` only (2.41.0, AGB-1442): the value to match, accepted forms, unit and known wrong-answer hints. Required for `kind: number`.
+   */
+  numberAnswer?: NumberAnswer;
+  /**
    * `qa` blocks only (2.22.0, AGB-1099): which wrong options are a known mix-up (see `MixUpMatch`). Optional; content tag only, the progress service does not read it yet.
    */
   mixUpMatches?: MixUpMatch[];
@@ -131,7 +137,7 @@ export interface Block {
    * `qa` blocks only (2.22.0, AGB-1099): what the question tests (`gets-it`, `remembers` or `can-use`). Optional; content tag only, the progress service does not read it yet.
    */
   tests?: QuestionTest;
-}
+};
 /**
  * A presentation slide. The speaker notes are the text spine (G19).
  *
@@ -170,6 +176,32 @@ export interface MixUpMatch {
    * The block id of the mix-up callout, e.g. `s1-mix1`.
    */
   mixUpId: string;
+}
+/**
+ * 2.41.0 (AGB-1442): how a `qa` block with `kind: number` is checked. The learner types a number; it is compared exactly (no rounding, no tolerance) after spaces, digit grouping (1,234 / 1 234 / Indian 1,00,000), leading zeros, a trailing unit and fullwidth digits are normalised away. Numbers are strings so that nothing is lost to floating point.
+ *
+ * This interface was referenced by `GnanoraKnowledgeAPIContract`'s JSON-Schema
+ * via the `definition` "NumberAnswer".
+ */
+export interface NumberAnswer {
+  /**
+   * The correct value in plain digits, no grouping, e.g. `2738` or `0.5`.
+   */
+  value: string;
+  /**
+   * Other values that are also right (for example the same quantity in another unit). Same format as `value`.
+   */
+  accepted?: string[];
+  /**
+   * A label shown beside the input, e.g. `cm` or `rupees`. A learner may type it after the number; it is ignored.
+   */
+  unit?: string;
+  /**
+   * A known wrong value mapped to a short plain-words hint that names the slip (e.g. `3848`: `You added where the bottom digit was larger. Look at the ones column again.`). Shown only when the learner types exactly that value.
+   */
+  wrongHints?: {
+    [k: string]: string;
+  };
 }
 /**
  * 2.22.0 (AGB-1099): a hands-on home activity, carried by a `type: activity` block. Everyday items only, complete steps, a safety line, and credits. Children stay out of photos: there is deliberately no image, photo or media field anywhere in an activity, and no field about the child. Copied verbatim in every style; ids, `deepens`, `minutes` and `verification` are not translated. A parent confirming the activity is done is the `activity-done` learning event, which carries ids only.

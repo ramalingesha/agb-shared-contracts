@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.41.0] - 2026-12-28
+
+### Added (AGB-1442, number-entry practice questions; strictly additive, not published)
+
+- `QaKind` gains `number`: the learner types a number and it is checked exactly. New optional `numberAnswer` on `qa` blocks (`NumberAnswer`: `value`, optional `accepted`, `unit`, and `wrongHints`, a map from a known wrong value to a short plain-words hint). `numberAnswer` is required when `kind` is `number` (a new `if/then` beside the activity one). `answer` stays the model answer in words, so older readers show the answer as for any other question.
+- Example `block-qa-number.json` (4,003 − 1,265 = 2,738 with three known slips) and two invalid examples.
+- **Not published and not tagged**: publish by hand with the owner's OK.
+
 ## [2.40.0] - 2026-12-16
 
 ### Added (AGB-1318, teacher note, epic AGB-1317; strictly additive: one new schema file and nine appended error codes; no existing schema, example or `required` list changes)

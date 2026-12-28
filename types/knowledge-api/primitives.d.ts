@@ -89,7 +89,7 @@ export type BlockType =
 export type CalloutVariant =
   'did-you-know' | 'book-note' | 'mix-up' | 'another-way' | 'example' | 'summary' | 'pattern';
 /**
- * What a `qa` block asks for (AGB-672). `check`: a 'Before you start' question whose answer says where to read if unsure. `explain-back`: the learner explains it in their own words, with `listenFor` as the checklist. The rest follow the source book's question types. Absent: an in-section practice question.
+ * What a `qa` block asks for (AGB-672). `number` (2.41.0, AGB-1442): the learner types a number, checked exactly against `numberAnswer`; `answer` is still the model answer in words. `check`: a 'Before you start' question whose answer says where to read if unsure. `explain-back`: the learner explains it in their own words, with `listenFor` as the checklist. The rest follow the source book's question types. Absent: an in-section practice question.
  *
  * This interface was referenced by `GnanoraKnowledgeAPIContract`'s JSON-Schema
  * via the `definition` "QaKind".
@@ -104,7 +104,8 @@ export type QaKind =
   | 'short'
   | 'long'
   | 'activity'
-  | 'personal';
+  | 'personal'
+  | 'number';
 /**
  * Who a block is for (AGB-672). `parent`: the parent guide, shown in the parent view. `trainer` (AGB-720): lecturer-only notes, such as a slide's "Watch for" or a trainer guide. Both are hidden from learners. Absent means `learner`.
  *

@@ -71,7 +71,7 @@ const GROUPS = {
   ],
   media: ['MediaRef', 'Author', 'VoiceSummary'],
   // AGB-1099 (2.22.0): the activity block and mix-up matching are part of the block.
-  'content-blocks': ['Block', 'Slide', 'MixUpMatch', 'Activity', 'ActivitySource', 'ActivityVerification'],
+  'content-blocks': ['Block', 'Slide', 'MixUpMatch', 'NumberAnswer', 'Activity', 'ActivitySource', 'ActivityVerification'],
   explanation: ['ExplanationSummary', 'ExplanationContent'],
   knowledge: [
     'GnanoraKnowledgeAPIContract',
