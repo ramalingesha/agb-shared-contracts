@@ -25,15 +25,16 @@ is a diffable CHANGELOG question.
 ## Knowledge contract (`knowledge-api.schema.json`)
 
 Top-level types: `DiscoverIndex` (featured, collections, knowledge), `CollectionSummary`,
-`KnowledgeSummary`, `Knowledge`, `ExplanationSummary`, `ExplanationContent`, `Narration`, `BuddyBank`.
+`KnowledgeSummary`, `Knowledge`, `ExplanationSummary`, `ExplanationContent`, `Narration`, `BuddyBank`, `ExamPrep`.
 The schema descriptions cite Confluence design items (G and D numbers, for example D31, D28, D35, D36,
 D40, D41); they are not the D61 to D69 decisions in the parent repo.
 
 Core enums (all verified in the schema):
 
 - **LanguageCode:** `en`, `kn`, `hi`, `ta`, `te`.
-- **StyleId:** `simple`, `favorite-teacher`, `professional`, `friend`. Redefined in 2.0.0 (AGB-649,
-  breaking); applies to master content only. The `friend` style may carry a Study Jam payload.
+- **StyleId:** `simple`, `favorite-teacher`, `professional`, `friend`, `textbook`. Redefined in 2.0.0
+  (AGB-649, breaking); applies to master content only. The `friend` style may carry a Study Jam payload.
+  `textbook` (2.32.0) is the book's own wording, made only by a college template.
 - **ExplanationForm:** `text`, `presentation`, `video`, `audio`.
 - **ExplanationOrigin:** `master`, `derived`, `contributed`. Only `master` may be style-derived. Set per
   Explanation, not per Knowledge. Master content always exists for a Knowledge.
@@ -51,8 +52,12 @@ Core enums (all verified in the schema):
   `reference`, `example`, `callout`, `qa`, `takeaways`, `code`, `activity` (2.22.0).
 - Block modifiers: `CalloutVariant` (`did-you-know`, `book-note`, `mix-up`, `another-way`, `example`,
   `summary`, `pattern`), `QaKind` (`check`, `explain-back`, `mcq`, `odd-one-out`, `fill-blank`,
-  `true-false`, `short`, `long`, `activity`, `personal`), `Audience` (`learner`, `parent`, `trainer`),
+  `true-false`, `short`, `long`, `activity`, `personal`, `number`), `Audience` (`learner`, `parent`, `trainer`),
   `Depth` (`core`, `deep`). Text is plain; inline code is a backtick span (2.3.0).
+- **Number entry (2.41.0):** a `qa` block with kind `number` must carry `numberAnswer` (`NumberAnswer`:
+  `value`, optional `accepted`, `unit`, `wrongHints`). `answer` stays the model answer in words.
+- **College lessons:** `part` and `added` on a block (2.32.0). `ExamPrep` (2.33.0) is the published
+  `exam-prep.json`: a revision sheet and one topic answered at 1, 2, 3 and 5 marks.
 - **Availability:** owner-allowed `languages` and `styles` on `Knowledge` and `ExplanationSummary`; absent
   or empty means all. `CatalogRef` links a Knowledge to a user-management BookChapter id (`chapterId`).
 - **Narration:** per (Explanation, style, language, voice); block-level `marks` drive highlight-and-follow
@@ -64,6 +69,8 @@ Core enums (all verified in the schema):
   languages. Id uniqueness is checked by the content build, not by JSON Schema.
 
 ## Content Studio contracts (`schemas/studio/`)
+
+Releases after 2.18.0 include: 2.24.0 the `pictures` progress step, 2.28.0 translation in the Studio (the `translation-*` schemas), 2.30.0 the `updating` flag, 2.31.0 progress details on a stage, 2.32.0 college lessons (audience preset `college-and-adult`), 2.34.0 `openQuestions` in the coverage report, and 2.41.0 `number` in the practice list. See `CHANGELOG.md` for the rest.
 
 Later Studio releases, all additive: 2.14.0 status-check codes, 2.15.0 `runner-settings.claudeCommand`, 2.16.0 `run` and `lesson-view` (the lesson that stays open), 2.17.0 `review-comment`, `comment-*` and approve shapes (review by comments), 2.18.0 `facet-change-request`, `take-down-*`, `change-open-result`, `import-*` and `job-item.totalSections`. The next paragraph is the history up to 2.13.0.
 
@@ -88,7 +95,7 @@ Added in 2.7.0 (AGB-889) and extended in 2.8.0 (AGB-894/895/896) 2.9.0 (AGB-898/
 - **inventory, pages, coverage-report, gate-index, picture-requests (2.9.0):** the source inventory, the page ledger, the inventory-to-master coverage report, the Gate 1 index and the picture requests for the drawn kits. The job also gains `sources[].layout`, `sourceLanguage` and `asIsItems`, and the Runner settings gain `intake` and `ocr`.
 - **Store keys** are relative, forward-slash, pattern-checked; no schema holds an OS path.
 
-## Parent dashboard contracts (`schemas/dashboard/`, 2.20.0 to 2.23.0)
+## Parent dashboard contracts (`schemas/dashboard/`, 2.20.0 to 2.41.0)
 
 Added in 2.20.0 (AGB-1084, for the guardian profiles AGB-904 and the progress service AGB-1067), extended in 2.21.0 (AGB-1096) and 2.22.0 (AGB-1099). All later additions are optional, so earlier documents still validate.
 
@@ -108,10 +115,12 @@ Added in 2.20.0 (AGB-1084, for the guardian profiles AGB-904 and the progress se
 - `error-codes.json` and `api-response-schema.json` must equal the package version (`scripts/check-versions.js`,
   also enforced in CI).
 - `knowledge-api.schema.json` has an independent `version`, currently `0.1.0`, while the package is
-  2.22.x. This is a known gap tracked in AGB-902; the parent decision log records "align the K3 schema
+  2.41.0. This is a known gap tracked in AGB-902; the parent decision log records "align the K3 schema
   version with the package version" as D67. It is not covered by the equality check.
 - Every schema change needs a `CHANGELOG.md` entry (checked in the pre-push hook), and no error code may
   be removed.
+- Current version: `package.json` is 2.41.0. On 29 Dec 2026 the GitHub Packages registry listed 2.41.0 as
+  the newest published version, with no 2.40.0 (its content is inside 2.41.0).
 - Release history: 2.41.0 number-entry practice questions (`QaKind` `number`, `NumberAnswer`; AGB-1442), 2.40.0 teacher note (`teacher-note.schema.json`; AGB-1318), 2.38.0 teacher class view (`class-view.schema.json`: closed `ClassViewResponse`, internal `ClassSummaryRequest`/`ClassSummaryResponse`, per-Circle consent shapes, `CLASS_VIEW_UNAVAILABLE`, `CLASS_TOO_LARGE`; AGB-1080), 2.37.0 parent enrols the child in a Circle (`CreateFamilyCodeRequest`, `FamilyCodeResponse`, `JoinCircleRequest`, `RemoveFromCircleRequest`, `StudentCircle`, `StudentCirclesResponse`; AGB-1244), 2.36.0 parent teacher-sharing setting (`shareWithTeachers`, `SetTeacherSharingRequest`, `TeacherAccessResponse`; AGB-1240), 2.35.0 Study Jam chapter audience `adult` (AGB-1228), 2.34.0 open questions in the coverage report (`openQuestions`; AGB-1210), 2.33.0 exam preparation file (`ExamPrep`; AGB-1206), 2.32.0 college lessons (audience preset `college-and-adult`, style `textbook`, `part` and `added` on a block, item family `unit`; AGB-1196), 2.31.0 honest progress on a Studio stage (`wait.message`, `position`, `ahead`, `etaMinutes`, `load`, `limit`, `lowDisk`; `actual.tokens`, `actual.tokensFresh`; AGB-1203), 2.30.0 `updating` flag on a lesson-view card mark (AGB-1195), 2.29.0 learner notes release 2 (`note-category` and `saved-idea` events, `categoryId` and `categoryLabel` on notes, status `capabilities`, the category and saved-idea reads, three per-event codes), 2.23.0 learner notes Phase A (quoteOffset, note audience, learner status, search, versions, self export, not-ready state, own consent and step-up types, erase body, step-up codes), 2.22.0 activity block, mix-up matching and the `activity-done` event, 2.21.0 progress read shapes and event follow-ups, 2.20.0 dashboard and guardian contracts, 2.19.0 `Narration.parts`, 2.18.0 change after publish and import, 2.17.0 review comments, 2.16.0 `run` and `lesson-view`, 2.15.x runner `claudeCommand`, 2.14.0 status-check error codes, 2.13.0 Studio creator journey (job spec v2, lesson, lesson-facet, audience presets, studio-errors), 2.12.0 Studio job status, plan before start, notifications (job-plan, runner-presence, notification, notification-prefs, stage progress/wait/estimate), 2.11.0 Studio generation items (template `generate`, job-item, item-keys, practice), 2.10.0 Runner session limit setting, 2.9.0 Studio upload to Gate 1, 2.8.0 Studio review screens, 2.7.0 Studio contracts, 2.6.0 Study Jam, 2.5.0 picture and
   table explanations, 2.4.0 voice samples and answer marks, 2.3.0 technical lessons, 2.2.0 MVP modules,
   2.1.0 `uri-reference`, 2.0.0 StyleId, 1.2.0 Knowledge schema, 1.1.0 CI pipeline, 1.0.0 error registry.
@@ -125,6 +134,10 @@ Added in 2.20.0 (AGB-1084, for the guardian profiles AGB-904 and the progress se
   `scripts/contract-samples.json`.
 - CI runs only on push to `main` (path filtered); PR-only checks moved into the husky hooks (AGB-837).
 - `publish.yml` runs on a `v*.*.*` tag: bump `package.json` (the tag must equal it), update `CHANGELOG.md`, merge, then tag. It validates, checks that the package, error-code and API-envelope versions agree, runs `npm publish` to GitHub Packages and creates a GitHub release from the CHANGELOG section. Publish contracts before the services and apps that need the new version.
+- The `publish.yml` run for `v2.41.0` failed in `npm run validate`: its checkout does not fetch tags, and
+  the dashboard validator compares against older tags. `validate.yml` uses `fetch-depth: 0` and passes.
+  The registry has 2.41.0 all the same, so a red publish run does not prove a version is missing. Check the
+  registry.
 
 ## Consumers
 
@@ -141,4 +154,4 @@ Parent repo `ramalingesha/ai_gnan_bandar`: Confluence-derived design in `docs/`,
 Friend leading to Study Jam), D67 (align the schema version with the package version), D61 (two content
 modes: pre-generated library and Studio), and section 5 (Content Studio, epic AGB-888).
 
-Last verified against main dff4c73 on 2026-12-04
+Last verified against main 6815c4d on 2026-12-29
