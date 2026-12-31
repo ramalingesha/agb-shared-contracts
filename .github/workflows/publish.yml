@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history and tags: the additive guards compare against earlier release tags and origin/main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
