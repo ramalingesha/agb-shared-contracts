@@ -1270,6 +1270,10 @@ test('2.38.0 (AGB-1080) error codes: CLASS_VIEW_UNAVAILABLE 503 and CLASS_TOO_LA
 function stripNumberEntry(schema) {
   const d = schema.definitions;
   delete d.NumberAnswer;
+  // 2.42.0 (AGB-1551): three new definitions, nothing existing changed.
+  delete d.LearningStages;
+  delete d.LearningRecallPrompt;
+  delete d.LearningRewindConcept;
   delete d.Block.properties.numberAnswer;
   d.QaKind.enum = d.QaKind.enum.filter((k) => k !== 'number');
   d.QaKind.description = d.QaKind.description.replace(/ `number` \(2\.41\.0.*?in words\./, '');

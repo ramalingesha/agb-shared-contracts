@@ -3,7 +3,7 @@
 ## What this is
 
 A static, versioned set of language-agnostic contracts published as one npm package,
-`@ramalingesha/shared-contracts` (version 2.41.0), to GitHub Packages. It holds JSON Schema files,
+`@ramalingesha/shared-contracts` (version 2.42.0), to GitHub Packages. It holds JSON Schema files,
 JSON data tables, an error-code registry, one small runtime file (`dashboard/index.js`), generated TypeScript `.d.ts` files and examples. There
 is no runtime service, database or API. Node consumers `npm install` it; Python consumers fetch the
 raw JSON over HTTPS. Services validate against the schemas themselves.
@@ -56,6 +56,8 @@ Core enums (all verified in the schema):
   `Depth` (`core`, `deep`). Text is plain; inline code is a backtick span (2.3.0).
 - **Number entry (2.41.0):** a `qa` block with kind `number` must carry `numberAnswer` (`NumberAnswer`:
   `value`, optional `accepted`, `unit`, `wrongHints`). `answer` stays the model answer in words.
+- **Learning stages (2.42.0, not published):** `LearningStages` is a separate authored document per chapter and
+  language (recall questions, rewind concepts with a block id, apply `Activity` items).
 - **College lessons:** `part` and `added` on a block (2.32.0). `ExamPrep` (2.33.0) is the published
   `exam-prep.json`: a revision sheet and one topic answered at 1, 2, 3 and 5 marks.
 - **Availability:** owner-allowed `languages` and `styles` on `Knowledge` and `ExplanationSummary`; absent
