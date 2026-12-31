@@ -83,6 +83,8 @@ const GROUPS = {
     'CatalogRef',
     'SectionSummary',
   ],
+  // AGB-1551: authored Recall, Rewind and Apply content.
+  'learning-stages': ['LearningStages', 'LearningRecallPrompt', 'LearningRewindConcept'],
   // AGB-855: the Study Jam presentation of the Friend style.
   'study-jam': [
     'StudyJam',
