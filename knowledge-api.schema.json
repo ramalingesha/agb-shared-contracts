@@ -2328,6 +2328,111 @@
       }
     },
 
+    "LearningRecallPrompt": {
+      "type": "object",
+      "description": "2.42.0 (AGB-1551): one open question the learner answers in their own words before the lesson is reopened. It deliberately has no answer, hint or lesson-text field.",
+      "required": [
+        "id",
+        "sectionId",
+        "question"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"
+        },
+        "sectionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "LearningRewindConcept": {
+      "type": "object",
+      "description": "2.42.0 (AGB-1551): one concept of a section and the block where it is explained, so a learner goes back to that place only. `label` names the concept without answering it.",
+      "required": [
+        "id",
+        "sectionId",
+        "blockId",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"
+        },
+        "sectionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "LearningStages": {
+      "type": "object",
+      "description": "2.42.0 (AGB-1551): authored Recall, Rewind and Apply content of one chapter in one language. A layer over the lesson: no learner data, no progress model. `status: draft` content is not reviewed and readers must not show it to learners.",
+      "required": [
+        "schema",
+        "knowledgeId",
+        "language",
+        "status",
+        "recall",
+        "rewind",
+        "apply"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "type": "integer",
+          "const": 1
+        },
+        "knowledgeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "$ref": "#/definitions/LanguageCode"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "reviewed"
+          ]
+        },
+        "recall": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LearningRecallPrompt"
+          }
+        },
+        "rewind": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LearningRewindConcept"
+          }
+        },
+        "apply": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Activity"
+          }
+        }
+      }
+    },
     "BuddyBank": {
       "type": "object",
       "required": ["knowledgeId", "language", "terms", "questions"],

@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.42.0] - 2026-12-31
+
+### Added (AGB-1551, learning framework; strictly additive, not published)
+
+- Knowledge API: `LearningStages`, `LearningRecallPrompt` and `LearningRewindConcept` (authored Recall, Rewind and Apply content of one chapter in one language). Apply items reuse the existing `Activity` shape, so there is no new block type. A recall prompt has no answer or hint field by design. No existing definition changes.
+- Example `learning-stages.json` and one invalid example (a recall prompt carrying an answer).
+- **Not published and not tagged**: publish by hand with the owner's OK.
+
 ## [2.41.0] - 2026-12-28
 
 ### Added (AGB-1442, number-entry practice questions; strictly additive, not published)

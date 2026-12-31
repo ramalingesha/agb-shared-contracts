@@ -177,6 +177,7 @@ function validateExamples222(schema) {
     'block-qa-new-case.json': 'Block',
     'block-qa-number.json': 'Block',
     'knowledge-builds-on.json': 'Knowledge',
+    'learning-stages.json': 'LearningStages',
   };
   for (const [file, definition] of Object.entries(valid)) {
     if (check(definition, read(file))) logSuccess(`2.22.0 example accepted: ${file}`);
@@ -184,6 +185,7 @@ function validateExamples222(schema) {
   }
   // invalid example -> [definition, the field it must be rejected for]
   const invalid = {
+    'learning-stages-recall-with-answer.json': ['LearningStages', 'answer'],
     'activity-no-safety.json': ['Block', 'safety'],
     'activity-empty-safety.json': ['Block', 'safety'],
     'activity-one-step.json': ['Block', 'steps'],
