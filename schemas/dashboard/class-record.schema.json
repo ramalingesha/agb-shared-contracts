@@ -681,6 +681,432 @@
         }
       },
       "description": "allowed false carries no section and no reason. Learning-record consent is neither an input nor part of the answer."
+    },
+    "ClassMaterialKind": {
+      "title": "ClassMaterialKind",
+      "type": "string",
+      "enum": [
+        "notes",
+        "important_questions",
+        "revision",
+        "other"
+      ]
+    },
+    "ClassMaterialState": {
+      "title": "ClassMaterialState",
+      "type": "string",
+      "enum": [
+        "draft",
+        "published",
+        "withdrawn"
+      ]
+    },
+    "CreateClassMaterialRequest": {
+      "title": "CreateClassMaterialRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sectionId",
+        "courseId",
+        "kind",
+        "title"
+      ],
+      "properties": {
+        "sectionId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "courseId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "kind": {
+          "$ref": "#/definitions/ClassMaterialKind"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 10
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "attachmentIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassRecordId"
+          },
+          "maxItems": 5
+        },
+        "attachmentsAudience": {
+          "$ref": "#/definitions/ClassFileAudience"
+        }
+      },
+      "description": "Faculty Notes: saved as a draft that only its teacher sees. attachmentsAudience applies to the whole material: parents see it only with students_and_parents."
+    },
+    "UpdateClassMaterialRequest": {
+      "title": "UpdateClassMaterialRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expectedRevision",
+        "kind",
+        "title"
+      ],
+      "properties": {
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "$ref": "#/definitions/ClassMaterialKind"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 10
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "attachmentIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassRecordId"
+          },
+          "maxItems": 5
+        },
+        "attachmentsAudience": {
+          "$ref": "#/definitions/ClassFileAudience"
+        }
+      },
+      "description": "Replaces the material: a field left out is cleared. A published material stays published."
+    },
+    "ClassRevisionRequest": {
+      "title": "ClassRevisionRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expectedRevision"
+      ],
+      "properties": {
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "ClassMaterialReaderView": {
+      "title": "ClassMaterialReaderView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sectionId",
+        "sectionName",
+        "courseId",
+        "courseName",
+        "kind",
+        "title",
+        "topics",
+        "teacherName",
+        "attachments",
+        "publishedOn"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "sectionId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "sectionName": {
+          "type": "string"
+        },
+        "courseId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "courseName": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/ClassMaterialKind"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 10
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "teacherName": {
+          "type": "string"
+        },
+        "publishedOn": {
+          "$ref": "#/definitions/ClassDate"
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassAttachment"
+          },
+          "maxItems": 5
+        }
+      },
+      "description": "A published material, for students of the section and, when shared with them, their parents. Nothing about any child."
+    },
+    "ClassMaterialOwnerView": {
+      "title": "ClassMaterialOwnerView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sectionId",
+        "sectionName",
+        "courseId",
+        "courseName",
+        "kind",
+        "title",
+        "topics",
+        "teacherName",
+        "attachments",
+        "state",
+        "revision",
+        "attachmentsAudience"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "sectionId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "sectionName": {
+          "type": "string"
+        },
+        "courseId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "courseName": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/ClassMaterialKind"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 10
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "teacherName": {
+          "type": "string"
+        },
+        "publishedOn": {
+          "$ref": "#/definitions/ClassDate"
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassAttachment"
+          },
+          "maxItems": 5
+        },
+        "state": {
+          "$ref": "#/definitions/ClassMaterialState"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attachmentsAudience": {
+          "$ref": "#/definitions/ClassFileAudience"
+        }
+      }
+    },
+    "ClassMaterialListResponse": {
+      "title": "ClassMaterialListResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "materials"
+      ],
+      "properties": {
+        "materials": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/ClassMaterialOwnerView"
+              },
+              {
+                "$ref": "#/definitions/ClassMaterialReaderView"
+              }
+            ]
+          },
+          "maxItems": 200
+        }
+      }
+    },
+    "ClassCoverageStatus": {
+      "title": "ClassCoverageStatus",
+      "type": "string",
+      "enum": [
+        "covered",
+        "pending",
+        "self_study"
+      ]
+    },
+    "ClassCoverageTopic": {
+      "title": "ClassCoverageTopic",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic",
+        "status"
+      ],
+      "properties": {
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "$ref": "#/definitions/ClassCoverageStatus"
+        }
+      },
+      "description": "A teacher's statement about the section, never about one student."
+    },
+    "SaveClassCoverageRequest": {
+      "title": "SaveClassCoverageRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sectionId",
+        "courseId",
+        "expectedRevision",
+        "topics"
+      ],
+      "properties": {
+        "sectionId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "courseId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassCoverageTopic"
+          },
+          "maxItems": 60
+        }
+      },
+      "description": "Replaces the test coverage of one course in one section. expectedRevision 0 when there is none yet."
+    },
+    "ClassCoverage": {
+      "title": "ClassCoverage",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sectionId",
+        "sectionName",
+        "courseId",
+        "courseName",
+        "topics",
+        "revision"
+      ],
+      "properties": {
+        "sectionId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "sectionName": {
+          "type": "string"
+        },
+        "courseId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "courseName": {
+          "type": "string"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassCoverageTopic"
+          },
+          "maxItems": 60
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "ClassCoverageListResponse": {
+      "title": "ClassCoverageListResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage"
+      ],
+      "properties": {
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassCoverage"
+          },
+          "maxItems": 100
+        }
+      }
     }
   }
 }

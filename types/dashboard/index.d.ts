@@ -5,11 +5,14 @@
  */
 
 export type ClassRecordId = string;
+export type ClassCoverageStatus = 'covered' | 'pending' | 'self_study';
 export type ClassDate = string;
 /**
  * Who may open the attached files. Default students. The text of the record (topics, points, homework) always reaches students and authorised parents.
  */
 export type ClassFileAudience = 'students' | 'students_and_parents';
+export type ClassMaterialKind = 'notes' | 'important_questions' | 'revision' | 'other';
+export type ClassMaterialState = 'draft' | 'published' | 'withdrawn';
 /**
  * The fixed three bands: not-started = ladder step 0, working-on-it = steps 1 to 3, secure = steps 4 to 6.
  */
@@ -372,9 +375,19 @@ export type ProfileKind = 'adult' | 'student';
 export interface DashboardContracts {
   ClassAttachment?: ClassAttachment;
   ClassCourseAccess?: ClassCourseAccess;
+  ClassCoverage?: ClassCoverage;
+  ClassCoverageListResponse?: ClassCoverageListResponse;
+  ClassCoverageStatus?: ClassCoverageStatus;
+  ClassCoverageTopic?: ClassCoverageTopic;
   ClassDate?: ClassDate;
   ClassFileAudience?: ClassFileAudience;
+  ClassMaterialKind?: ClassMaterialKind;
+  ClassMaterialListResponse?: ClassMaterialListResponse;
+  ClassMaterialOwnerView?: ClassMaterialOwnerView;
+  ClassMaterialReaderView?: ClassMaterialReaderView;
+  ClassMaterialState?: ClassMaterialState;
   ClassRecordId?: ClassRecordId;
+  ClassRevisionRequest?: ClassRevisionRequest;
   ClassSectionAccess?: ClassSectionAccess;
   ClassSessionListResponse?: ClassSessionListResponse;
   ClassSessionOwnerView?: ClassSessionOwnerView;
@@ -382,13 +395,16 @@ export interface DashboardContracts {
   ClassSessionParentView?: ClassSessionParentView;
   ClassSessionReaderView?: ClassSessionReaderView;
   ClassSpacesResponse?: ClassSpacesResponse;
+  CreateClassMaterialRequest?: CreateClassMaterialRequest;
   CreateClassSessionRequest?: CreateClassSessionRequest;
   GuardianClassAccessRequest?: GuardianClassAccessRequest;
   GuardianClassAccessResponse?: GuardianClassAccessResponse;
   GuardianClassSection?: GuardianClassSection;
   RemoveClassSessionRequest?: RemoveClassSessionRequest;
+  SaveClassCoverageRequest?: SaveClassCoverageRequest;
   SectionAccessRequest?: SectionAccessRequest;
   SectionAccessResponse?: SectionAccessResponse;
+  UpdateClassMaterialRequest?: UpdateClassMaterialRequest;
   UpdateClassSessionRequest?: UpdateClassSessionRequest;
   CircleSharingItem?: CircleSharingItem;
   CircleSharingList?: CircleSharingList;
@@ -575,6 +591,119 @@ export interface ClassCourseAccess {
   courseId: ClassRecordId;
   name: string;
   teaches: boolean;
+}
+export interface ClassCoverage {
+  sectionId: ClassRecordId;
+  sectionName: string;
+  courseId: ClassRecordId;
+  courseName: string;
+  /**
+   * @maxItems 60
+   */
+  topics: ClassCoverageTopic[];
+  revision: number;
+}
+/**
+ * A teacher's statement about the section, never about one student.
+ */
+export interface ClassCoverageTopic {
+  topic: string;
+  status: ClassCoverageStatus;
+}
+export interface ClassCoverageListResponse {
+  /**
+   * @maxItems 100
+   */
+  coverage: ClassCoverage[];
+}
+export interface ClassMaterialListResponse {
+  /**
+   * @maxItems 200
+   */
+  materials: (ClassMaterialOwnerView | ClassMaterialReaderView)[];
+}
+export interface ClassMaterialOwnerView {
+  id: ClassRecordId;
+  sectionId: ClassRecordId;
+  sectionName: string;
+  courseId: ClassRecordId;
+  courseName: string;
+  kind: ClassMaterialKind;
+  title: string;
+  /**
+   * @maxItems 10
+   */
+  topics:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  text?: string;
+  teacherName: string;
+  publishedOn?: ClassDate;
+  /**
+   * @maxItems 5
+   */
+  attachments:
+    | []
+    | [ClassAttachment]
+    | [ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment];
+  state: ClassMaterialState;
+  revision: number;
+  attachmentsAudience: ClassFileAudience;
+}
+/**
+ * A published material, for students of the section and, when shared with them, their parents. Nothing about any child.
+ */
+export interface ClassMaterialReaderView {
+  id: ClassRecordId;
+  sectionId: ClassRecordId;
+  sectionName: string;
+  courseId: ClassRecordId;
+  courseName: string;
+  kind: ClassMaterialKind;
+  title: string;
+  /**
+   * @maxItems 10
+   */
+  topics:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  text?: string;
+  teacherName: string;
+  publishedOn: ClassDate;
+  /**
+   * @maxItems 5
+   */
+  attachments:
+    | []
+    | [ClassAttachment]
+    | [ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment];
+}
+export interface ClassRevisionRequest {
+  expectedRevision: number;
 }
 export interface ClassSectionAccess {
   sectionId: ClassRecordId;
@@ -784,6 +913,42 @@ export interface ClassSpacesResponse {
    */
   parentFilesEnabled?: boolean;
   maxFileBytes?: number;
+}
+/**
+ * Faculty Notes: saved as a draft that only its teacher sees. attachmentsAudience applies to the whole material: parents see it only with students_and_parents.
+ */
+export interface CreateClassMaterialRequest {
+  sectionId: ClassRecordId;
+  courseId: ClassRecordId;
+  kind: ClassMaterialKind;
+  title: string;
+  /**
+   * @maxItems 10
+   */
+  topics?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  text?: string;
+  /**
+   * @maxItems 5
+   */
+  attachmentIds?:
+    | []
+    | [ClassRecordId]
+    | [ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId];
+  attachmentsAudience?: ClassFileAudience;
 }
 export interface CreateClassSessionRequest {
   sectionId: ClassRecordId;
@@ -1092,6 +1257,18 @@ export interface RemoveClassSessionRequest {
   expectedRevision: number;
 }
 /**
+ * Replaces the test coverage of one course in one section. expectedRevision 0 when there is none yet.
+ */
+export interface SaveClassCoverageRequest {
+  sectionId: ClassRecordId;
+  courseId: ClassRecordId;
+  expectedRevision: number;
+  /**
+   * @maxItems 60
+   */
+  topics: ClassCoverageTopic[];
+}
+/**
  * Service call to user-management.
  */
 export interface SectionAccessRequest {
@@ -1106,6 +1283,41 @@ export interface SectionAccessResponse {
    * @maxItems 100
    */
   sections: ClassSectionAccess[];
+}
+/**
+ * Replaces the material: a field left out is cleared. A published material stays published.
+ */
+export interface UpdateClassMaterialRequest {
+  expectedRevision: number;
+  kind: ClassMaterialKind;
+  title: string;
+  /**
+   * @maxItems 10
+   */
+  topics?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  text?: string;
+  /**
+   * @maxItems 5
+   */
+  attachmentIds?:
+    | []
+    | [ClassRecordId]
+    | [ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId];
+  attachmentsAudience?: ClassFileAudience;
 }
 /**
  * Replaces the record: a field left out is cleared.

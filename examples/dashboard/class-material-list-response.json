@@ -1,0 +1,18 @@
+{
+  "materials": [
+    {
+      "id": "mat_1",
+      "sectionId": "grp_sec_a",
+      "sectionName": "A",
+      "courseId": "grp_maths_a",
+      "courseName": "Maths",
+      "kind": "notes",
+      "title": "Borrowing",
+      "topics": [],
+      "text": "Take one from the next place.",
+      "teacherName": "Sample Teacher",
+      "publishedOn": "2027-01-01",
+      "attachments": []
+    }
+  ]
+}

@@ -79,6 +79,9 @@ const EXAMPLES = {
 };
 // 2.44.0 (AGB-1538): Today's class.
 const EXAMPLES_2_44 = {
+  'class-material-create-request': ['class-record', 'CreateClassMaterialRequest'],
+  'class-material-list-response': ['class-record', 'ClassMaterialListResponse'],
+  'class-coverage-save-request': ['class-record', 'SaveClassCoverageRequest'],
   'class-session-create-request': ['class-record', 'CreateClassSessionRequest'],
   'class-session-parent-list-response': ['class-record', 'ClassSessionParentListResponse'],
   'class-spaces-response': ['class-record', 'ClassSpacesResponse'],

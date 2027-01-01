@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `schemas/dashboard/class-record.schema.json`: a teacher's dated record for a class section (topics, key points, homework, optional PDF files), the student, teacher and parent views, and the two user-management service shapes it needs (`SectionAccess*`, `GuardianClassAccess*`). `ClassAttachment` is independent of the record so Faculty Notes can reuse it.
 - Eleven `CLASS_RECORD_*` error codes.
+- Faculty Notes on the same foundation: `ClassMaterial*` (notes, important questions, revision material; draft, published, withdrawn) and `ClassCoverage*` (test coverage per section and course).
 - 2.42.0 (AGB-1551) and 2.43.0 are proposed elsewhere and left free.
 - **Not published and not tagged**: publish by hand with the owner's OK.
 
