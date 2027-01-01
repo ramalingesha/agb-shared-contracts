@@ -563,6 +563,18 @@
         },
         "earliestDate": {
           "$ref": "#/definitions/ClassDate"
+        },
+        "filesEnabled": {
+          "type": "boolean",
+          "description": "Whether files can be attached here."
+        },
+        "parentFilesEnabled": {
+          "type": "boolean",
+          "description": "Whether files may be shared with parents (a declaration that names them exists)."
+        },
+        "maxFileBytes": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "description": "GET /v1/materials/class-spaces: the caller's sections in the active Circle."

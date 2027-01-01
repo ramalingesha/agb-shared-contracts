@@ -775,6 +775,15 @@ export interface ClassSpacesResponse {
   sections: ClassSectionAccess[];
   today: ClassDate;
   earliestDate: ClassDate;
+  /**
+   * Whether files can be attached here.
+   */
+  filesEnabled?: boolean;
+  /**
+   * Whether files may be shared with parents (a declaration that names them exists).
+   */
+  parentFilesEnabled?: boolean;
+  maxFileBytes?: number;
 }
 export interface CreateClassSessionRequest {
   sectionId: ClassRecordId;
