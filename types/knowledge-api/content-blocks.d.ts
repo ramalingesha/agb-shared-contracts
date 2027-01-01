@@ -195,6 +195,10 @@ export interface NumberAnswer {
    */
   unit?: string;
   /**
+   * 2.43.0 (AGB-1442): the learner must type the unit; an answer without it is incomplete. Needs `unit`, which is then not shown beside the input. Default false: the unit may be left out.
+   */
+  unitRequired?: boolean;
+  /**
    * A known wrong value mapped to a short plain-words hint that names the slip (e.g. `3848`: `You added where the bottom digit was larger. Look at the ones column again.`). Shown only when the learner types exactly that value.
    */
   wrongHints?: {

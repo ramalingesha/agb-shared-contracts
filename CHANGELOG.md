@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.43.0] - 2027-01-01
+
+### Added (AGB-1442, unit assessment; strictly additive, draft, not published)
+
+- Knowledge API: `NumberAnswer.unitRequired` (the learner must type the unit; default false).
+- `answer` event: optional `numberCorrect`, `unitError` (`wrong` or `missing`) and `assistance` (help shown before the answer). `correct` stays the whole answer.
+- Reads: optional `unitSlips` on a section's understanding and `unitHelpFrom` on the teacher's class view sections and topics. Units are not a weak-spot cause: `WeakSpotCause` and the six class causes are unchanged.
+- Deployment order: publish contracts, upgrade the progress service (it rejects unknown detail fields), then dashboards, then the app sends the fields. Content sets `unitRequired` last.
+- **Not published and not tagged**: publish by hand with the owner's OK.
+
 ## [2.42.0] - 2026-12-31
 
 ### Added (AGB-1551, learning framework; strictly additive, not published)

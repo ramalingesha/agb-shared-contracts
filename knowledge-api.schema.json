@@ -117,6 +117,10 @@
           "maxLength": 20,
           "description": "A label shown beside the input, e.g. `cm` or `rupees`. A learner may type it after the number; it is ignored."
         },
+        "unitRequired": {
+          "type": "boolean",
+          "description": "2.43.0 (AGB-1442): the learner must type the unit; an answer without it is incomplete. Needs `unit`, which is then not shown beside the input. Default false: the unit may be left out."
+        },
         "wrongHints": {
           "type": "object",
           "propertyNames": { "pattern": "^-?[0-9]+(\\.[0-9]+)?$" },

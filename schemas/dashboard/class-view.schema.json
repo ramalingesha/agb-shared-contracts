@@ -139,6 +139,10 @@
         "needsHelpFrom": {
           "$ref": "#/definitions/ClassCountFrom"
         },
+        "unitHelpFrom": {
+          "$ref": "#/definitions/ClassCountFrom",
+          "description": "2.43.0 (AGB-1442): children who need help with measurement units, in the same ranges as the causes and apart from them. Optional; the six causes are unchanged."
+        },
         "causes": {
           "type": "array",
           "minItems": 6,
@@ -291,6 +295,10 @@
               "minimum": 5
             }
           ]
+        },
+        "unitHelpFrom": {
+          "$ref": "#/definitions/ClassCountFrom",
+          "description": "2.43.0 (AGB-1442): children who need help with measurement units, in the same ranges as the causes and apart from them. Optional; the six causes are unchanged."
         },
         "causes": {
           "type": "array",

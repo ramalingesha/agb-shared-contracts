@@ -1037,6 +1037,16 @@ test('2.29.0 back-compat: every 2.20.0 to 2.28.0 example and event validates unc
   for (const kind of KINDS) validEvent(event(kind));
 });
 
+// 2.43.0 (AGB-1442): the only keys added to these schemas since the tags compared below. Removing exactly these from a
+// current schema must give the old one back, so the comparisons still prove nothing else changed.
+const UNIT_KEYS_2_43 = ['numberCorrect', 'unitError', 'assistance', 'unitSlips', 'unitHelpFrom'];
+function stripUnitKeys(node) {
+  if (!node || typeof node !== 'object') return node;
+  if (node.properties) for (const k of UNIT_KEYS_2_43) delete node.properties[k];
+  Object.values(node).forEach(stripUnitKeys);
+  return node;
+}
+
 test('2.29.0 is purely additive against the 2.28.0 tag (learning-event, progress-api, progress-reads, errors)', () => {
   const git = require('node:child_process');
   const show = (file) => {
@@ -1047,10 +1057,10 @@ test('2.29.0 is purely additive against the 2.28.0 tag (learning-event, progress
   const oldApi = show('schemas/dashboard/progress-api.schema.json');
   const oldReads = show('schemas/dashboard/progress-reads.schema.json');
   const oldErrors = show('schemas/dashboard/dashboard-errors.json');
-  const nowEvent = readJson(path.join(SCHEMA_DIR, 'learning-event.schema.json'));
+  const nowEvent = stripUnitKeys(readJson(path.join(SCHEMA_DIR, 'learning-event.schema.json')));
   const nowApi = readJson(path.join(SCHEMA_DIR, 'progress-api.schema.json'));
   if (oldApi) { delete nowApi.definitions.NoteReplyRequest.deprecated; nowApi.definitions.NoteReplyRequest.description = oldApi.definitions.NoteReplyRequest.description; } // AGB-1246: documentation only
-  const nowReads = readJson(path.join(SCHEMA_DIR, 'progress-reads.schema.json'));
+  const nowReads = stripUnitKeys(readJson(path.join(SCHEMA_DIR, 'progress-reads.schema.json')));
   const nowErrors = readJson(path.join(SCHEMA_DIR, 'dashboard-errors.json'));
   // generic: only these definitions may differ, only by these properties; required lists never change
   const compare = (label, old, now, newDefs, changed) => {
@@ -1155,9 +1165,9 @@ test('2.38.0 (AGB-1080): the class view is a CLOSED schema: every object has add
   assert.deepEqual(keys, {
     ClassBand: ['band', 'countFrom'],
     ClassCause: ['cause', 'countFrom'],
-    ClassViewSection: ['sectionId', 'bands', 'needsHelpFrom', 'causes'],
+    ClassViewSection: ['sectionId', 'bands', 'needsHelpFrom', 'unitHelpFrom', 'causes'], // 2.43.0: unitHelpFrom
     ClassViewChapter: ['knowledgeId', 'sections'],
-    ClassViewTopic: ['knowledgeId', 'sectionId', 'needsHelpFrom', 'causes', 'classTipKey'],
+    ClassViewTopic: ['knowledgeId', 'sectionId', 'needsHelpFrom', 'unitHelpFrom', 'causes', 'classTipKey'],
     ClassViewReady: ['circleId', 'state', 'minGroup', 'childrenFrom', 'chapters', 'topics', 'rulesVersion', 'asOf'],
     ClassViewTooFew: ['circleId', 'state', 'minGroup', 'rulesVersion', 'asOf'],
     ClassSummaryRequest: ['profileIds', 'knowledgeIds', 'minGroup'],
@@ -1292,6 +1302,10 @@ test('2.38.0 is purely additive against the 2.37.0 tag: one new schema file, two
   const CONVERGED_2_39 = new Set(['schemas/dashboard/guardian.schema.json', 'examples/dashboard/student-profile.json', 'examples/dashboard/create-student-profile-request.json', 'examples/dashboard/student-profile-guardian-band.json', 'examples/dashboard/create-student-profile-request-guardian-band.json', 'examples/dashboard/student-profile-share-with-teachers.json', 'examples/dashboard/invalid/student-profile-guardian-band.json']);
   for (const f of oldFiles) {
     if (f === 'schemas/dashboard/dashboard-errors.json' || CONVERGED_2_39.has(f)) continue;
+    if (/(learning-event|progress-reads)\.schema\.json$/.test(f)) {
+      assert.deepEqual(stripUnitKeys(readJson(path.join(ROOT, f))), JSON.parse(show(f)), `${f} changed since 2.37.0`);
+      continue;
+    }
     assert.equal(fs.readFileSync(path.join(ROOT, f), 'utf8'), show(f), `${f} changed since 2.37.0`);
   }
   const nowSchemas = fs.readdirSync(SCHEMA_DIR).map((f) => `schemas/dashboard/${f}`);
@@ -1467,6 +1481,10 @@ test('2.40.0 is purely additive against the 2.39.0 tag or origin/main: one new s
   const oldFiles = git.execFileSync('git', ['ls-tree', '-r', '--name-only', base, 'schemas/dashboard', 'examples/dashboard'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
   for (const f of oldFiles) {
     if (f === 'schemas/dashboard/dashboard-errors.json') continue;
+    if (/(learning-event|progress-reads|class-view)\.schema\.json$/.test(f)) {
+      assert.deepEqual(stripUnitKeys(readJson(path.join(ROOT, f))), stripUnitKeys(JSON.parse(show(f))), `${f} changed`);
+      continue;
+    }
     assert.equal(fs.readFileSync(path.join(ROOT, f), 'utf8'), show(f), `${f} changed`);
   }
   const was = JSON.parse(show('schemas/dashboard/dashboard-errors.json')).codes;
@@ -1479,6 +1497,16 @@ test('2.40.0 (AGB-1318): the CHANGELOG, README and docs name the new version', (
   assert.ok(maj === 2 && min >= 40);
   assert.match(fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'), /^## \[2\.40\.0\]/m);
   assert.match(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'), /^2\.40\.0 \(additive, AGB-1318,/m);
+});
+
+test('2.43.0 (AGB-1442): unit results are apart from the number and from the weak-spot causes', () => {
+  const event = example('event-answer');
+  Object.assign(event.detail, { correct: false, numberCorrect: true, unitError: 'wrong', assistance: ['hint'] });
+  valid('learning-event', 'LearningEvent', event);
+  invalid('learning-event', 'LearningEvent', { ...event, detail: { ...event.detail, unitError: 'other' } });
+  invalid('learning-event', 'LearningEvent', { ...event, detail: { ...event.detail, assistance: ['guess'] } });
+  const defs = readJson(path.join(SCHEMA_DIR, 'learning-event.schema.json')).definitions;
+  assert.equal(defs.WeakSpotCause.enum.includes('units'), false);
 });
 
 console.log(`\nDashboard contracts: ${passed} passed, ${failures} failed`);
