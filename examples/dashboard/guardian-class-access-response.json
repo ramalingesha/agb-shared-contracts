@@ -1,0 +1,9 @@
+{
+  "allowed": true,
+  "sections": [
+    {
+      "tenantId": "tnt_school",
+      "sectionId": "grp_sec_a"
+    }
+  ]
+}

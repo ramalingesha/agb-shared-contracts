@@ -1,6 +1,6 @@
 # Codebase Map — agb-shared-contracts
 
-**Purpose:** "where do I look for X?" for `@ramalingesha/shared-contracts` (package version 2.41.0).
+**Purpose:** "where do I look for X?" for `@ramalingesha/shared-contracts` (package version 2.44.0).
 Read [ARCHITECTURE.md](ARCHITECTURE.md) for what the contracts mean. This repo has no runtime
 code: it is JSON Schema, JSON data tables, generated `.d.ts` files, examples and validator scripts.
 Default branch is `main`. There are four contract areas: the registry files at the root, `knowledge-api.schema.json`, `schemas/studio/` and `schemas/dashboard/`. There is no `CLAUDE.md` or `AGENTS.md` on `main`; `.github/instructions/shared/`
@@ -19,7 +19,7 @@ holds the shared coding-standards files.
 
 ## Current version
 
-- `package.json` says **2.41.0**. The git tag `v2.41.0` exists.
+- `package.json` says version 2.44.0 (not published; Today's class, `schemas/dashboard/class-record.schema.json`). **2.41.0** before it: The git tag `v2.41.0` exists.
 - On 29 Dec 2026 the GitHub Packages registry listed 2.41.0 as the newest published version. It has no 2.40.0; 2.41.0 includes the teacher note.
 - Check with `npm view @ramalingesha/shared-contracts version` (needs registry access). The "not published" notes in `CHANGELOG.md` were written before publishing and can be out of date.
 

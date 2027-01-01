@@ -1,0 +1,11 @@
+{
+  "sectionId": "grp_sec_a",
+  "courseId": "grp_maths_a",
+  "expectedRevision": 0,
+  "topics": [
+    {
+      "topic": "Borrowing",
+      "status": "covered"
+    }
+  ]
+}

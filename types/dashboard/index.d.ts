@@ -4,6 +4,15 @@
  * Run `npm run generate:dashboard-types` after changing a schema, then commit the result.
  */
 
+export type ClassRecordId = string;
+export type ClassCoverageStatus = 'covered' | 'pending' | 'self_study';
+export type ClassDate = string;
+/**
+ * Who may open the attached files. Default students. The text of the record (topics, points, homework) always reaches students and authorised parents.
+ */
+export type ClassFileAudience = 'students' | 'students_and_parents';
+export type ClassMaterialKind = 'notes' | 'important_questions' | 'revision' | 'other';
+export type ClassMaterialState = 'draft' | 'published' | 'withdrawn';
 /**
  * The fixed three bands: not-started = ladder step 0, working-on-it = steps 1 to 3, secure = steps 4 to 6.
  */
@@ -364,6 +373,39 @@ export type TeacherNoteReportReason = 'inaccurate' | 'inappropriate' | 'not-my-t
 export type ProfileKind = 'adult' | 'student';
 
 export interface DashboardContracts {
+  ClassAttachment?: ClassAttachment;
+  ClassCourseAccess?: ClassCourseAccess;
+  ClassCoverage?: ClassCoverage;
+  ClassCoverageListResponse?: ClassCoverageListResponse;
+  ClassCoverageStatus?: ClassCoverageStatus;
+  ClassCoverageTopic?: ClassCoverageTopic;
+  ClassDate?: ClassDate;
+  ClassFileAudience?: ClassFileAudience;
+  ClassMaterialKind?: ClassMaterialKind;
+  ClassMaterialListResponse?: ClassMaterialListResponse;
+  ClassMaterialOwnerView?: ClassMaterialOwnerView;
+  ClassMaterialReaderView?: ClassMaterialReaderView;
+  ClassMaterialState?: ClassMaterialState;
+  ClassRecordId?: ClassRecordId;
+  ClassRevisionRequest?: ClassRevisionRequest;
+  ClassSectionAccess?: ClassSectionAccess;
+  ClassSessionListResponse?: ClassSessionListResponse;
+  ClassSessionOwnerView?: ClassSessionOwnerView;
+  ClassSessionParentListResponse?: ClassSessionParentListResponse;
+  ClassSessionParentView?: ClassSessionParentView;
+  ClassSessionReaderView?: ClassSessionReaderView;
+  ClassSpacesResponse?: ClassSpacesResponse;
+  CreateClassMaterialRequest?: CreateClassMaterialRequest;
+  CreateClassSessionRequest?: CreateClassSessionRequest;
+  GuardianClassAccessRequest?: GuardianClassAccessRequest;
+  GuardianClassAccessResponse?: GuardianClassAccessResponse;
+  GuardianClassSection?: GuardianClassSection;
+  RemoveClassSessionRequest?: RemoveClassSessionRequest;
+  SaveClassCoverageRequest?: SaveClassCoverageRequest;
+  SectionAccessRequest?: SectionAccessRequest;
+  SectionAccessResponse?: SectionAccessResponse;
+  UpdateClassMaterialRequest?: UpdateClassMaterialRequest;
+  UpdateClassSessionRequest?: UpdateClassSessionRequest;
   CircleSharingItem?: CircleSharingItem;
   CircleSharingList?: CircleSharingList;
   ClassBand?: ClassBand;
@@ -535,6 +577,800 @@ export interface DashboardContracts {
   TeacherNoteVoiceTake?: TeacherNoteVoiceTake;
   ProfileKind?: ProfileKind;
   ProfileTokenClaims?: ProfileTokenClaims;
+}
+/**
+ * A file of a section and course. Not specific to a class record: Faculty Notes reuses it later.
+ */
+export interface ClassAttachment {
+  id: ClassRecordId;
+  fileName: string;
+  contentType: 'application/pdf';
+  sizeBytes: number;
+}
+export interface ClassCourseAccess {
+  courseId: ClassRecordId;
+  name: string;
+  teaches: boolean;
+}
+export interface ClassCoverage {
+  sectionId: ClassRecordId;
+  sectionName: string;
+  courseId: ClassRecordId;
+  courseName: string;
+  /**
+   * @maxItems 60
+   */
+  topics: ClassCoverageTopic[];
+  revision: number;
+}
+/**
+ * A teacher's statement about the section, never about one student.
+ */
+export interface ClassCoverageTopic {
+  topic: string;
+  status: ClassCoverageStatus;
+}
+export interface ClassCoverageListResponse {
+  /**
+   * @maxItems 100
+   */
+  coverage: ClassCoverage[];
+}
+export interface ClassMaterialListResponse {
+  /**
+   * @maxItems 200
+   */
+  materials: (ClassMaterialOwnerView | ClassMaterialReaderView)[];
+}
+export interface ClassMaterialOwnerView {
+  id: ClassRecordId;
+  sectionId: ClassRecordId;
+  sectionName: string;
+  courseId: ClassRecordId;
+  courseName: string;
+  kind: ClassMaterialKind;
+  title: string;
+  /**
+   * @maxItems 10
+   */
+  topics:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  text?: string;
+  teacherName: string;
+  publishedOn?: ClassDate;
+  /**
+   * @maxItems 5
+   */
+  attachments:
+    | []
+    | [ClassAttachment]
+    | [ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment];
+  state: ClassMaterialState;
+  revision: number;
+  attachmentsAudience: ClassFileAudience;
+}
+/**
+ * A published material, for students of the section and, when shared with them, their parents. Nothing about any child.
+ */
+export interface ClassMaterialReaderView {
+  id: ClassRecordId;
+  sectionId: ClassRecordId;
+  sectionName: string;
+  courseId: ClassRecordId;
+  courseName: string;
+  kind: ClassMaterialKind;
+  title: string;
+  /**
+   * @maxItems 10
+   */
+  topics:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  text?: string;
+  teacherName: string;
+  publishedOn: ClassDate;
+  /**
+   * @maxItems 5
+   */
+  attachments:
+    | []
+    | [ClassAttachment]
+    | [ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment];
+}
+export interface ClassRevisionRequest {
+  expectedRevision: number;
+}
+export interface ClassSectionAccess {
+  sectionId: ClassRecordId;
+  name: string;
+  className: string | null;
+  /**
+   * The person is a student of this section.
+   */
+  member: boolean;
+  /**
+   * @maxItems 40
+   */
+  courses: ClassCourseAccess[];
+}
+export interface ClassSessionListResponse {
+  /**
+   * @maxItems 200
+   */
+  sessions: (ClassSessionOwnerView | ClassSessionReaderView)[];
+}
+/**
+ * What the teacher who recorded it gets.
+ */
+export interface ClassSessionOwnerView {
+  id: ClassRecordId;
+  sectionId: ClassRecordId;
+  sectionName: string;
+  courseId: ClassRecordId;
+  courseName: string;
+  taughtOn: ClassDate;
+  sequence: number;
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  topics:
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  /**
+   * @maxItems 10
+   */
+  keyPoints:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  homework?: string;
+  teacherName: string;
+  /**
+   * @maxItems 5
+   */
+  attachments:
+    | []
+    | [ClassAttachment]
+    | [ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment];
+  revision: number;
+  attachmentsAudience: ClassFileAudience;
+}
+/**
+ * What a student of the section gets.
+ */
+export interface ClassSessionReaderView {
+  id: ClassRecordId;
+  sectionId: ClassRecordId;
+  sectionName: string;
+  courseId: ClassRecordId;
+  courseName: string;
+  taughtOn: ClassDate;
+  sequence: number;
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  topics:
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  /**
+   * @maxItems 10
+   */
+  keyPoints:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  homework?: string;
+  teacherName: string;
+  /**
+   * @maxItems 5
+   */
+  attachments:
+    | []
+    | [ClassAttachment]
+    | [ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment];
+}
+export interface ClassSessionParentListResponse {
+  /**
+   * @maxItems 200
+   */
+  sessions: ClassSessionParentView[];
+}
+/**
+ * What an authorised parent gets. Closed: no child id, name, activity or progress. attachments lists only files shared with parents.
+ */
+export interface ClassSessionParentView {
+  id: ClassRecordId;
+  sectionId: ClassRecordId;
+  sectionName: string;
+  courseId: ClassRecordId;
+  courseName: string;
+  taughtOn: ClassDate;
+  sequence: number;
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  topics:
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  /**
+   * @maxItems 10
+   */
+  keyPoints:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  homework?: string;
+  teacherName: string;
+  /**
+   * @maxItems 5
+   */
+  attachments:
+    | []
+    | [ClassAttachment]
+    | [ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment]
+    | [ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment, ClassAttachment];
+}
+/**
+ * GET /v1/materials/class-spaces: the caller's sections in the active Circle.
+ */
+export interface ClassSpacesResponse {
+  /**
+   * @maxItems 100
+   */
+  sections: ClassSectionAccess[];
+  today: ClassDate;
+  earliestDate: ClassDate;
+  /**
+   * Whether files can be attached here.
+   */
+  filesEnabled?: boolean;
+  /**
+   * Whether files may be shared with parents (a declaration that names them exists).
+   */
+  parentFilesEnabled?: boolean;
+  maxFileBytes?: number;
+}
+/**
+ * Faculty Notes: saved as a draft that only its teacher sees. attachmentsAudience applies to the whole material: parents see it only with students_and_parents.
+ */
+export interface CreateClassMaterialRequest {
+  sectionId: ClassRecordId;
+  courseId: ClassRecordId;
+  kind: ClassMaterialKind;
+  title: string;
+  /**
+   * @maxItems 10
+   */
+  topics?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  text?: string;
+  /**
+   * @maxItems 5
+   */
+  attachmentIds?:
+    | []
+    | [ClassRecordId]
+    | [ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId];
+  attachmentsAudience?: ClassFileAudience;
+}
+export interface CreateClassSessionRequest {
+  sectionId: ClassRecordId;
+  courseId: ClassRecordId;
+  taughtOn: ClassDate;
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  topics:
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  /**
+   * @maxItems 10
+   */
+  keyPoints?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  homework?: string;
+  /**
+   * @maxItems 5
+   */
+  attachmentIds?:
+    | []
+    | [ClassRecordId]
+    | [ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId];
+  attachmentsAudience?: ClassFileAudience;
+  /**
+   * The teacher saw the text as students and parents will. Required with key points or homework.
+   */
+  previewed?: true;
+}
+export interface GuardianClassAccessRequest {
+  parentUserId: ClassRecordId;
+  childUserId: ClassRecordId;
+}
+/**
+ * allowed false carries no section and no reason. Learning-record consent is neither an input nor part of the answer.
+ */
+export interface GuardianClassAccessResponse {
+  allowed: boolean;
+  /**
+   * @maxItems 20
+   */
+  sections:
+    | []
+    | [GuardianClassSection]
+    | [GuardianClassSection, GuardianClassSection]
+    | [GuardianClassSection, GuardianClassSection, GuardianClassSection]
+    | [GuardianClassSection, GuardianClassSection, GuardianClassSection, GuardianClassSection]
+    | [GuardianClassSection, GuardianClassSection, GuardianClassSection, GuardianClassSection, GuardianClassSection]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ]
+    | [
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection,
+        GuardianClassSection
+      ];
+}
+/**
+ * A section the child is a student of now.
+ */
+export interface GuardianClassSection {
+  tenantId: ClassRecordId;
+  sectionId: ClassRecordId;
+}
+export interface RemoveClassSessionRequest {
+  expectedRevision: number;
+}
+/**
+ * Replaces the test coverage of one course in one section. expectedRevision 0 when there is none yet.
+ */
+export interface SaveClassCoverageRequest {
+  sectionId: ClassRecordId;
+  courseId: ClassRecordId;
+  expectedRevision: number;
+  /**
+   * @maxItems 60
+   */
+  topics: ClassCoverageTopic[];
+}
+/**
+ * Service call to user-management.
+ */
+export interface SectionAccessRequest {
+  tenantId: ClassRecordId;
+  userId: ClassRecordId;
+}
+export interface SectionAccessResponse {
+  eligible: boolean;
+  adult: boolean;
+  displayName?: string;
+  /**
+   * @maxItems 100
+   */
+  sections: ClassSectionAccess[];
+}
+/**
+ * Replaces the material: a field left out is cleared. A published material stays published.
+ */
+export interface UpdateClassMaterialRequest {
+  expectedRevision: number;
+  kind: ClassMaterialKind;
+  title: string;
+  /**
+   * @maxItems 10
+   */
+  topics?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  text?: string;
+  /**
+   * @maxItems 5
+   */
+  attachmentIds?:
+    | []
+    | [ClassRecordId]
+    | [ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId];
+  attachmentsAudience?: ClassFileAudience;
+}
+/**
+ * Replaces the record: a field left out is cleared.
+ */
+export interface UpdateClassSessionRequest {
+  expectedRevision: number;
+  taughtOn: ClassDate;
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  topics:
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  /**
+   * @maxItems 10
+   */
+  keyPoints?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string];
+  homework?: string;
+  /**
+   * @maxItems 5
+   */
+  attachmentIds?:
+    | []
+    | [ClassRecordId]
+    | [ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId]
+    | [ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId, ClassRecordId];
+  attachmentsAudience?: ClassFileAudience;
+  /**
+   * The teacher saw the text as students and parents will. Required with key points or homework.
+   */
+  previewed?: true;
 }
 export interface CircleSharingItem {
   circleId: string;

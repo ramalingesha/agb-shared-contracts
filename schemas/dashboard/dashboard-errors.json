@@ -166,6 +166,61 @@
       "code": "TEACHER_NOTE_CHECK_FAILED",
       "httpStatus": 503,
       "description": "Teacher note (2.40.0): the recording check service could not be reached. The take is kept, nothing was passed; the teacher retries (POST /audio/takes/{takeId}/complete again)."
+    },
+    {
+      "code": "CLASS_RECORD_FEATURE_OFF",
+      "httpStatus": 404,
+      "description": "Today's class (2.44.0): the feature is not switched on."
+    },
+    {
+      "code": "CLASS_RECORD_NOT_FOUND",
+      "httpStatus": 404,
+      "description": "Today's class (2.44.0): no such record or file, or the caller may not see it (the two are not distinguished)."
+    },
+    {
+      "code": "CLASS_RECORD_NOT_ALLOCATED",
+      "httpStatus": 403,
+      "description": "Today's class (2.44.0): the caller is not the teacher of this section and course."
+    },
+    {
+      "code": "CLASS_RECORD_INPUT_INVALID",
+      "httpStatus": 422,
+      "description": "Today's class (2.44.0): a field is missing, too long or not allowed."
+    },
+    {
+      "code": "CLASS_RECORD_DATE_INVALID",
+      "httpStatus": 422,
+      "description": "Today's class (2.44.0): the class date is in the future or older than the allowed number of days."
+    },
+    {
+      "code": "CLASS_RECORD_FILE_INVALID",
+      "httpStatus": 422,
+      "description": "Today's class (2.44.0): the file is not an accepted PDF (details.reason: not-pdf, too-large, encrypted, active-content)."
+    },
+    {
+      "code": "CLASS_RECORD_RIGHTS_REQUIRED",
+      "httpStatus": 428,
+      "description": "Today's class (2.44.0): the sharing declaration for this audience has not been confirmed or does not exist yet."
+    },
+    {
+      "code": "CLASS_RECORD_LIMIT_REACHED",
+      "httpStatus": 409,
+      "description": "Today's class (2.44.0): too many records for this day or too many files today."
+    },
+    {
+      "code": "CLASS_RECORD_REVISION_CONFLICT",
+      "httpStatus": 409,
+      "description": "Today's class (2.44.0): the record changed since it was read."
+    },
+    {
+      "code": "CLASS_RECORD_IDEMPOTENCY_CONFLICT",
+      "httpStatus": 409,
+      "description": "Today's class (2.44.0): the same retry key was used with another request."
+    },
+    {
+      "code": "CLASS_RECORD_ACCESS_UNAVAILABLE",
+      "httpStatus": 503,
+      "description": "Today's class (2.44.0): access could not be checked, so nothing is shown or saved."
     }
   ]
 }
