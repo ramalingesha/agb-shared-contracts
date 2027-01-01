@@ -77,6 +77,13 @@ const EXAMPLES = {
   'review-rhythm': ['progress-api', 'ReviewRhythm'],
   'catch-up-response': ['progress-api', 'CatchUpResponse'],
 };
+// 2.44.0 (AGB-1538): Today's class.
+const EXAMPLES_2_44 = {
+  'class-session-create-request': ['class-record', 'CreateClassSessionRequest'],
+  'class-session-parent-list-response': ['class-record', 'ClassSessionParentListResponse'],
+  'class-spaces-response': ['class-record', 'ClassSpacesResponse'],
+  'guardian-class-access-response': ['class-record', 'GuardianClassAccessResponse'],
+};
 // 2.21.0 (AGB-1096): new examples. Event fixtures are listed in NEW_EVENT_EXAMPLES.
 const EXAMPLES_2_21 = {
   'map-response': ['progress-reads', 'MapResponse'],
@@ -237,7 +244,7 @@ const invalidEvent = (e) => invalid('learning-event', 'LearningEvent', e);
 console.log('Dashboard contracts');
 
 test('every schema compiles, declares draft-07 and every definition has a title', () => {
-  assert.equal(schemaFiles.length, 8); // 2.38.0 (AGB-1080) adds class-view.schema.json; 2.40.0 (AGB-1318) adds teacher-note.schema.json
+  assert.equal(schemaFiles.length, 9); // 2.38.0 (AGB-1080) adds class-view.schema.json; 2.40.0 (AGB-1318) adds teacher-note.schema.json; 2.44.0 (AGB-1538) adds class-record.schema.json
   for (const file of schemaFiles) {
     const schema = readJson(path.join(SCHEMA_DIR, file));
     assert.equal(schema.$schema, 'http://json-schema.org/draft-07/schema#', file);
@@ -254,7 +261,7 @@ test('every listed example validates against its definition', () => {
   for (const [name, [file, def]] of Object.entries({ ...EXAMPLES_2_23, ...EXAMPLES_2_25, ...EXAMPLES_2_26, ...EXAMPLES_2_27, ...EXAMPLES_2_29, ...EXAMPLES_2_36, ...EXAMPLES_2_37, ...EXAMPLES_2_38, ...EXAMPLES_2_39, ...EXAMPLES_2_40 })) valid(file, def, example(name));
   for (const name of NEW_EVENT_EXAMPLES_2_29) validEvent(example(name));
   for (const name of [...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23]) validEvent(example(name));
-  const listed = new Set([...Object.keys(EXAMPLES), ...Object.keys(EXAMPLES_2_21), ...Object.keys(EXAMPLES_2_23), ...Object.keys(EXAMPLES_2_25), ...Object.keys(EXAMPLES_2_26), ...Object.keys(EXAMPLES_2_27), ...Object.keys(EXAMPLES_2_29), ...Object.keys(EXAMPLES_2_36), ...Object.keys(EXAMPLES_2_37), ...Object.keys(EXAMPLES_2_38), ...Object.keys(EXAMPLES_2_39), ...Object.keys(EXAMPLES_2_40), ...NEW_EVENT_EXAMPLES_2_29, ...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23, ...KINDS_2_29.map((k) => `event-${k}`)]);
+  const listed = new Set([...Object.keys(EXAMPLES), ...Object.keys(EXAMPLES_2_21), ...Object.keys(EXAMPLES_2_23), ...Object.keys(EXAMPLES_2_25), ...Object.keys(EXAMPLES_2_26), ...Object.keys(EXAMPLES_2_27), ...Object.keys(EXAMPLES_2_29), ...Object.keys(EXAMPLES_2_36), ...Object.keys(EXAMPLES_2_37), ...Object.keys(EXAMPLES_2_38), ...Object.keys(EXAMPLES_2_39), ...Object.keys(EXAMPLES_2_40), ...Object.keys(EXAMPLES_2_44), ...NEW_EVENT_EXAMPLES_2_29, ...NEW_EVENT_EXAMPLES, ...NEW_EVENT_EXAMPLES_2_22, ...NEW_EVENT_EXAMPLES_2_23, ...KINDS_2_29.map((k) => `event-${k}`)]);
   const onDisk = jsonFiles(EXAMPLE_DIR).map((f) => f.replace(/\.json$/, ''));
   assert.deepEqual(onDisk.filter((n) => !listed.has(n)), [], 'example without a test mapping');
   assert.deepEqual([...listed].filter((n) => !onDisk.includes(n)), [], 'mapping without an example');
@@ -1291,11 +1298,11 @@ test('2.38.0 is purely additive against the 2.37.0 tag: one new schema file, two
     assert.equal(fs.readFileSync(path.join(ROOT, f), 'utf8'), show(f), `${f} changed since 2.37.0`);
   }
   const nowSchemas = fs.readdirSync(SCHEMA_DIR).map((f) => `schemas/dashboard/${f}`);
-  assert.deepEqual(nowSchemas.filter((f) => !oldFiles.includes(f)), ['schemas/dashboard/class-view.schema.json', 'schemas/dashboard/teacher-note.schema.json'], 'the only new schema files');
+  assert.deepEqual(nowSchemas.filter((f) => !oldFiles.includes(f)), ['schemas/dashboard/class-record.schema.json', 'schemas/dashboard/class-view.schema.json', 'schemas/dashboard/teacher-note.schema.json'], 'the only new schema files');
   const oldErrors = JSON.parse(show('schemas/dashboard/dashboard-errors.json'));
   const nowErrors = readJson(path.join(SCHEMA_DIR, 'dashboard-errors.json'));
   assert.deepEqual(nowErrors.codes.slice(0, oldErrors.codes.length), oldErrors.codes, 'the old codes are an unchanged prefix');
-  assert.equal(nowErrors.codes.length, oldErrors.codes.length + 2 + 11); // 2.40.0 (AGB-1318) appends eleven TEACHER_NOTE_* codes
+  assert.equal(nowErrors.codes.length, oldErrors.codes.length + 2 + 11 + 11); // 2.40.0 appends eleven TEACHER_NOTE_* codes, 2.44.0 eleven CLASS_RECORD_* codes
   assert.equal(nowErrors.version, oldErrors.version);
   // the registries at the package root differ only by the version
   for (const f of ['error-codes.json', 'api-response-schema.json', 'knowledge-api.schema.json']) {
@@ -1450,7 +1457,7 @@ test('2.40.0 (AGB-1318) error codes: eleven TEACHER_NOTE_* codes appended with t
   const list = readJson(path.join(SCHEMA_DIR, 'dashboard-errors.json')).codes;
   const want = { TEACHER_NOTE_LIMIT_REACHED: 409, TEACHER_NOTE_FEATURE_OFF: 404, TEACHER_NOTE_AUDIO_INVALID: 422, TEACHER_NOTE_CONSENT_REQUIRED: 428, TEACHER_NOTE_NOT_TEACHER: 403, TEACHER_NOTE_VERSION_CONFLICT: 409, TEACHER_NOTE_TEXT_INVALID: 422, TEACHER_NOTE_PLAN_UNAVAILABLE: 503, TEACHER_NOTE_STATE_INVALID: 409, TEACHER_NOTE_AUDIO_NOT_READY: 409, TEACHER_NOTE_CHECK_FAILED: 503 };
   for (const [code, status] of Object.entries(want)) assert.equal(list.find((c) => c.code === code)?.httpStatus, status, code);
-  assert.deepEqual(list.slice(-11).map((c) => c.code), Object.keys(want));
+  assert.deepEqual(list.filter((c) => c.code.startsWith('TEACHER_NOTE_')).map((c) => c.code), Object.keys(want));
   assert.equal(new Set(list.map((c) => c.code)).size, list.length);
 });
 
@@ -1475,6 +1482,19 @@ test('2.40.0 (AGB-1318): the CHANGELOG, README and docs name the new version', (
   assert.ok(maj === 2 && min >= 40);
   assert.match(fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'), /^## \[2\.40\.0\]/m);
   assert.match(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'), /^2\.40\.0 \(additive, AGB-1318,/m);
+});
+
+test('2.44.0 (AGB-1538): class record examples and negative cases', () => {
+  for (const [name, [file, def]] of Object.entries(EXAMPLES_2_44)) valid(file, def, example(name));
+  const create = example('class-session-create-request');
+  valid('class-record', 'CreateClassSessionRequest', create);
+  const { previewed, ...unpreviewed } = create;
+  invalid('class-record', 'CreateClassSessionRequest', unpreviewed, 'dependencies', 'previewed');
+  invalid('class-record', 'CreateClassSessionRequest', { ...create, studentId: 'usr_x' }, 'additionalProperties', 'studentId');
+  invalid('class-record', 'CreateClassSessionRequest', { ...create, topics: [] }, 'minItems');
+  const parent = example('class-session-parent-list-response');
+  parent.sessions[0].childId = 'usr_child';
+  invalid('class-record', 'ClassSessionParentListResponse', parent, 'additionalProperties', 'childId');
 });
 
 console.log(`\nDashboard contracts: ${passed} passed, ${failures} failed`);

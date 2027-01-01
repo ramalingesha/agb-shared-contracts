@@ -1,0 +1,19 @@
+{
+  "sections": [
+    {
+      "sectionId": "grp_sec_a",
+      "name": "A",
+      "className": "Class 4",
+      "member": false,
+      "courses": [
+        {
+          "courseId": "grp_maths_a",
+          "name": "Maths",
+          "teaches": true
+        }
+      ]
+    }
+  ],
+  "today": "2027-01-01",
+  "earliestDate": "2026-12-18"
+}

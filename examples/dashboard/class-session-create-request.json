@@ -1,0 +1,13 @@
+{
+  "sectionId": "grp_sec_a",
+  "courseId": "grp_maths_a",
+  "taughtOn": "2027-01-01",
+  "topics": [
+    "Subtraction with borrowing"
+  ],
+  "keyPoints": [
+    "Borrow from the next place when the top digit is smaller."
+  ],
+  "homework": "Exercise 4, questions 1 to 5.",
+  "previewed": true
+}

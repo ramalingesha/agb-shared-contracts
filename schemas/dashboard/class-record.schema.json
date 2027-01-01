@@ -1,0 +1,674 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ClassRecord",
+  "description": "Today's class (AGB-1538, contracts 2.44.0): what a teacher recorded for a class section, read by its students and their authorised parents. Served by gnanora-teacher-note-service behind Kong at /v1/materials. No attendance and nothing about an individual child.",
+  "definitions": {
+    "ClassRecordId": {
+      "title": "ClassRecordId",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{3,64}$"
+    },
+    "ClassDate": {
+      "title": "ClassDate",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "ClassFileAudience": {
+      "title": "ClassFileAudience",
+      "type": "string",
+      "enum": [
+        "students",
+        "students_and_parents"
+      ],
+      "description": "Who may open the attached files. Default students. The text of the record (topics, points, homework) always reaches students and authorised parents."
+    },
+    "ClassAttachment": {
+      "title": "ClassAttachment",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "fileName",
+        "contentType",
+        "sizeBytes"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "contentType": {
+          "type": "string",
+          "enum": [
+            "application/pdf"
+          ]
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "A file of a section and course. Not specific to a class record: Faculty Notes reuses it later."
+    },
+    "CreateClassSessionRequest": {
+      "title": "CreateClassSessionRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sectionId",
+        "courseId",
+        "taughtOn",
+        "topics"
+      ],
+      "properties": {
+        "sectionId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "courseId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "taughtOn": {
+          "$ref": "#/definitions/ClassDate"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 10,
+          "minItems": 1
+        },
+        "keyPoints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 10
+        },
+        "homework": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "attachmentIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassRecordId"
+          },
+          "maxItems": 5
+        },
+        "attachmentsAudience": {
+          "$ref": "#/definitions/ClassFileAudience"
+        },
+        "previewed": {
+          "const": true,
+          "description": "The teacher saw the text as students and parents will. Required with key points or homework."
+        }
+      },
+      "dependencies": {
+        "keyPoints": [
+          "previewed"
+        ],
+        "homework": [
+          "previewed"
+        ]
+      }
+    },
+    "UpdateClassSessionRequest": {
+      "title": "UpdateClassSessionRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expectedRevision",
+        "taughtOn",
+        "topics"
+      ],
+      "properties": {
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "taughtOn": {
+          "$ref": "#/definitions/ClassDate"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 10,
+          "minItems": 1
+        },
+        "keyPoints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 10
+        },
+        "homework": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "attachmentIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassRecordId"
+          },
+          "maxItems": 5
+        },
+        "attachmentsAudience": {
+          "$ref": "#/definitions/ClassFileAudience"
+        },
+        "previewed": {
+          "const": true,
+          "description": "The teacher saw the text as students and parents will. Required with key points or homework."
+        }
+      },
+      "dependencies": {
+        "keyPoints": [
+          "previewed"
+        ],
+        "homework": [
+          "previewed"
+        ]
+      },
+      "description": "Replaces the record: a field left out is cleared."
+    },
+    "RemoveClassSessionRequest": {
+      "title": "RemoveClassSessionRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expectedRevision"
+      ],
+      "properties": {
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "ClassSessionReaderView": {
+      "title": "ClassSessionReaderView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sectionId",
+        "sectionName",
+        "courseId",
+        "courseName",
+        "taughtOn",
+        "sequence",
+        "topics",
+        "keyPoints",
+        "teacherName",
+        "attachments"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "sectionId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "sectionName": {
+          "type": "string"
+        },
+        "courseId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "courseName": {
+          "type": "string"
+        },
+        "taughtOn": {
+          "$ref": "#/definitions/ClassDate"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 10,
+          "minItems": 1
+        },
+        "keyPoints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 10
+        },
+        "homework": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "teacherName": {
+          "type": "string"
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassAttachment"
+          },
+          "maxItems": 5
+        }
+      },
+      "description": "What a student of the section gets."
+    },
+    "ClassSessionOwnerView": {
+      "title": "ClassSessionOwnerView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sectionId",
+        "sectionName",
+        "courseId",
+        "courseName",
+        "taughtOn",
+        "sequence",
+        "topics",
+        "keyPoints",
+        "teacherName",
+        "attachments",
+        "revision",
+        "attachmentsAudience"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "sectionId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "sectionName": {
+          "type": "string"
+        },
+        "courseId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "courseName": {
+          "type": "string"
+        },
+        "taughtOn": {
+          "$ref": "#/definitions/ClassDate"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 10,
+          "minItems": 1
+        },
+        "keyPoints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 10
+        },
+        "homework": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "teacherName": {
+          "type": "string"
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassAttachment"
+          },
+          "maxItems": 5
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attachmentsAudience": {
+          "$ref": "#/definitions/ClassFileAudience"
+        }
+      },
+      "description": "What the teacher who recorded it gets."
+    },
+    "ClassSessionParentView": {
+      "title": "ClassSessionParentView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sectionId",
+        "sectionName",
+        "courseId",
+        "courseName",
+        "taughtOn",
+        "sequence",
+        "topics",
+        "keyPoints",
+        "teacherName",
+        "attachments"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "sectionId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "sectionName": {
+          "type": "string"
+        },
+        "courseId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "courseName": {
+          "type": "string"
+        },
+        "taughtOn": {
+          "$ref": "#/definitions/ClassDate"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 10,
+          "minItems": 1
+        },
+        "keyPoints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 10
+        },
+        "homework": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "teacherName": {
+          "type": "string"
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassAttachment"
+          },
+          "maxItems": 5
+        }
+      },
+      "description": "What an authorised parent gets. Closed: no child id, name, activity or progress. attachments lists only files shared with parents."
+    },
+    "ClassSessionListResponse": {
+      "title": "ClassSessionListResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sessions"
+      ],
+      "properties": {
+        "sessions": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/ClassSessionOwnerView"
+              },
+              {
+                "$ref": "#/definitions/ClassSessionReaderView"
+              }
+            ]
+          },
+          "maxItems": 200
+        }
+      }
+    },
+    "ClassSessionParentListResponse": {
+      "title": "ClassSessionParentListResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sessions"
+      ],
+      "properties": {
+        "sessions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassSessionParentView"
+          },
+          "maxItems": 200
+        }
+      }
+    },
+    "ClassCourseAccess": {
+      "title": "ClassCourseAccess",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "courseId",
+        "name",
+        "teaches"
+      ],
+      "properties": {
+        "courseId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "teaches": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ClassSectionAccess": {
+      "title": "ClassSectionAccess",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sectionId",
+        "name",
+        "className",
+        "member",
+        "courses"
+      ],
+      "properties": {
+        "sectionId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "className": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "member": {
+          "type": "boolean",
+          "description": "The person is a student of this section."
+        },
+        "courses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassCourseAccess"
+          },
+          "maxItems": 40
+        }
+      }
+    },
+    "ClassSpacesResponse": {
+      "title": "ClassSpacesResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sections",
+        "today",
+        "earliestDate"
+      ],
+      "properties": {
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassSectionAccess"
+          },
+          "maxItems": 100
+        },
+        "today": {
+          "$ref": "#/definitions/ClassDate"
+        },
+        "earliestDate": {
+          "$ref": "#/definitions/ClassDate"
+        }
+      },
+      "description": "GET /v1/materials/class-spaces: the caller's sections in the active Circle."
+    },
+    "SectionAccessRequest": {
+      "title": "SectionAccessRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "userId"
+      ],
+      "properties": {
+        "tenantId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "userId": {
+          "$ref": "#/definitions/ClassRecordId"
+        }
+      },
+      "description": "Service call to user-management."
+    },
+    "SectionAccessResponse": {
+      "title": "SectionAccessResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eligible",
+        "adult",
+        "sections"
+      ],
+      "properties": {
+        "eligible": {
+          "type": "boolean"
+        },
+        "adult": {
+          "type": "boolean"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ClassSectionAccess"
+          },
+          "maxItems": 100
+        }
+      }
+    },
+    "GuardianClassAccessRequest": {
+      "title": "GuardianClassAccessRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parentUserId",
+        "childUserId"
+      ],
+      "properties": {
+        "parentUserId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "childUserId": {
+          "$ref": "#/definitions/ClassRecordId"
+        }
+      }
+    },
+    "GuardianClassSection": {
+      "title": "GuardianClassSection",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "sectionId"
+      ],
+      "properties": {
+        "tenantId": {
+          "$ref": "#/definitions/ClassRecordId"
+        },
+        "sectionId": {
+          "$ref": "#/definitions/ClassRecordId"
+        }
+      },
+      "description": "A section the child is a student of now."
+    },
+    "GuardianClassAccessResponse": {
+      "title": "GuardianClassAccessResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed",
+        "sections"
+      ],
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GuardianClassSection"
+          },
+          "maxItems": 20
+        }
+      },
+      "description": "allowed false carries no section and no reason. Learning-record consent is neither an input nor part of the answer."
+    }
+  }
+}

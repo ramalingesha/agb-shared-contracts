@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.44.0] - 2027-01-01
+
+### Added (AGB-1538, "Today's class"; strictly additive: one new schema file and eleven appended error codes; not published)
+
+- `schemas/dashboard/class-record.schema.json`: a teacher's dated record for a class section (topics, key points, homework, optional PDF files), the student, teacher and parent views, and the two user-management service shapes it needs (`SectionAccess*`, `GuardianClassAccess*`). `ClassAttachment` is independent of the record so Faculty Notes can reuse it.
+- Eleven `CLASS_RECORD_*` error codes.
+- 2.42.0 (AGB-1551) and 2.43.0 are proposed elsewhere and left free.
+- **Not published and not tagged**: publish by hand with the owner's OK.
+
 ## [2.41.0] - 2026-12-28
 
 ### Added (AGB-1442, number-entry practice questions; strictly additive, not published)
