@@ -503,6 +503,34 @@
             "newCase": {
               "type": "boolean",
               "description": "The question is a new-case question (ladder step 6), copied from the question block's `newCase`. Optional and redundant with the chapter context; it never decides alone. PLANNED: the progress service does not read it yet. Deployment order: publish contracts, then upgrade the progress service to 2.22, then ship an app that sends it. The progress service up to 2.21 rejects an unknown detail field (EVENT_INVALID). From 2.22 the schema accepts it; whether the service reads it is stated per field."
+            },
+            "numberCorrect": {
+              "type": "boolean",
+              "description": "2.43.0 (AGB-1442), number questions: the number itself is right, whatever the unit. `correct` stays the whole answer, so a right number with a wrong or missing required unit is numberCorrect true, correct false; that is not a mathematical mistake and names no misconception. Optional. PLANNED: send only after the progress service accepts it."
+            },
+            "unitError": {
+              "type": "string",
+              "enum": [
+                "wrong",
+                "missing"
+              ],
+              "description": "2.43.0 (AGB-1442): the typed unit is not the question's, or a required unit was left out. Absent when the unit is fine. Optional. PLANNED: send only after the progress service accepts it."
+            },
+            "assistance": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 5,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "hint",
+                  "mix-up",
+                  "read-again",
+                  "show-me-how",
+                  "explanation"
+                ]
+              },
+              "description": "2.43.0 (AGB-1442): help shown on this question before this answer. Absent or empty: answered without help. Optional. PLANNED: send only after the progress service accepts it."
             }
           }
         }
@@ -1864,6 +1892,34 @@
                         "newCase": {
                           "type": "boolean",
                           "description": "The question is a new-case question (ladder step 6), copied from the question block's `newCase`. Optional and redundant with the chapter context; it never decides alone. PLANNED: the progress service does not read it yet. Deployment order: publish contracts, then upgrade the progress service to 2.22, then ship an app that sends it. The progress service up to 2.21 rejects an unknown detail field (EVENT_INVALID). From 2.22 the schema accepts it; whether the service reads it is stated per field."
+                        },
+                        "numberCorrect": {
+                          "type": "boolean",
+                          "description": "2.43.0 (AGB-1442), number questions: the number itself is right, whatever the unit. `correct` stays the whole answer, so a right number with a wrong or missing required unit is numberCorrect true, correct false; that is not a mathematical mistake and names no misconception. Optional. PLANNED: send only after the progress service accepts it."
+                        },
+                        "unitError": {
+                          "type": "string",
+                          "enum": [
+                            "wrong",
+                            "missing"
+                          ],
+                          "description": "2.43.0 (AGB-1442): the typed unit is not the question's, or a required unit was left out. Absent when the unit is fine. Optional. PLANNED: send only after the progress service accepts it."
+                        },
+                        "assistance": {
+                          "type": "array",
+                          "uniqueItems": true,
+                          "maxItems": 5,
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "hint",
+                              "mix-up",
+                              "read-again",
+                              "show-me-how",
+                              "explanation"
+                            ]
+                          },
+                          "description": "2.43.0 (AGB-1442): help shown on this question before this answer. Absent or empty: answered without help. Optional. PLANNED: send only after the progress service accepts it."
                         }
                       }
                     }

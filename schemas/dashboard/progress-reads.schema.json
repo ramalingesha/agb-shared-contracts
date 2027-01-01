@@ -498,6 +498,26 @@
         "habits": {
           "$ref": "#/definitions/Habits"
         },
+        "unitSlips": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count",
+            "needsRevision"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Answers in this section whose unit was wrong or missing."
+            },
+            "needsRevision": {
+              "type": "boolean",
+              "description": "Two or more unit slips on one question: suggest revising units."
+            }
+          },
+          "description": "2.43.0 (AGB-1442): measurement units, apart from `cause`: a right number with a unit slip raises no misconception, gap or difficulty. Optional."
+        },
         "rounds": {
           "type": "array",
           "items": {

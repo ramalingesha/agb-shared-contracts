@@ -18,6 +18,14 @@ export type ClassCountFrom = number;
 export type ClassCauseName =
   'missing-foundation' | 'misconception' | 'gap' | 'words-without-meaning' | 'language-barrier' | 'forgot';
 /**
+ * AGB-1080 (D6): a count ROUNDED DOWN to a multiple of 5 ("10" means "10 to 14"). 0 means "fewer than 5" and is shown the same for a true 0 and a true 4. Every shown number is a multiple of the step, so no sum or difference of shown numbers can pin down fewer than 5 children.
+ */
+export type ClassCountFrom1 = number;
+/**
+ * AGB-1080 (D6): a count ROUNDED DOWN to a multiple of 5 ("10" means "10 to 14"). 0 means "fewer than 5" and is shown the same for a true 0 and a true 4. Every shown number is a multiple of the step, so no sum or difference of shown numbers can pin down fewer than 5 children.
+ */
+export type ClassCountFrom2 = number;
+/**
  * AGB-1080, the internal answer: counts only, after the minimum group and rounding rules. No id, name or per-child value. UMS adds circleId, minGroup and asOf to make a ClassViewResponse.
  */
 export type ClassSummaryResponse = ClassSummaryReady | ClassSummaryTooFew;
@@ -642,6 +650,7 @@ export interface ClassViewSection {
     }
   ];
   needsHelpFrom: ClassCountFrom;
+  unitHelpFrom?: ClassCountFrom1;
   /**
    * @minItems 6
    * @maxItems 6
@@ -676,6 +685,7 @@ export interface ClassViewTopic {
   needsHelpFrom: ClassCountFrom & {
     [k: string]: unknown;
   };
+  unitHelpFrom?: ClassCountFrom2;
   /**
    * @minItems 6
    * @maxItems 6
@@ -1190,6 +1200,44 @@ export interface EventAnswer {
      * The question is a new-case question (ladder step 6), copied from the question block's `newCase`. Optional and redundant with the chapter context; it never decides alone. PLANNED: the progress service does not read it yet. Deployment order: publish contracts, then upgrade the progress service to 2.22, then ship an app that sends it. The progress service up to 2.21 rejects an unknown detail field (EVENT_INVALID). From 2.22 the schema accepts it; whether the service reads it is stated per field.
      */
     newCase?: boolean;
+    /**
+     * 2.43.0 (AGB-1442), number questions: the number itself is right, whatever the unit. `correct` stays the whole answer, so a right number with a wrong or missing required unit is numberCorrect true, correct false; that is not a mathematical mistake and names no misconception. Optional. PLANNED: send only after the progress service accepts it.
+     */
+    numberCorrect?: boolean;
+    /**
+     * 2.43.0 (AGB-1442): the typed unit is not the question's, or a required unit was left out. Absent when the unit is fine. Optional. PLANNED: send only after the progress service accepts it.
+     */
+    unitError?: 'wrong' | 'missing';
+    /**
+     * 2.43.0 (AGB-1442): help shown on this question before this answer. Absent or empty: answered without help. Optional. PLANNED: send only after the progress service accepts it.
+     *
+     * @maxItems 5
+     */
+    assistance?:
+      | []
+      | ['hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation']
+      | [
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation'
+        ]
+      | [
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation'
+        ]
+      | [
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation'
+        ]
+      | [
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+          'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation'
+        ];
   };
 }
 /**
@@ -1289,6 +1337,44 @@ export interface EventCorrection {
              * The question is a new-case question (ladder step 6), copied from the question block's `newCase`. Optional and redundant with the chapter context; it never decides alone. PLANNED: the progress service does not read it yet. Deployment order: publish contracts, then upgrade the progress service to 2.22, then ship an app that sends it. The progress service up to 2.21 rejects an unknown detail field (EVENT_INVALID). From 2.22 the schema accepts it; whether the service reads it is stated per field.
              */
             newCase?: boolean;
+            /**
+             * 2.43.0 (AGB-1442), number questions: the number itself is right, whatever the unit. `correct` stays the whole answer, so a right number with a wrong or missing required unit is numberCorrect true, correct false; that is not a mathematical mistake and names no misconception. Optional. PLANNED: send only after the progress service accepts it.
+             */
+            numberCorrect?: boolean;
+            /**
+             * 2.43.0 (AGB-1442): the typed unit is not the question's, or a required unit was left out. Absent when the unit is fine. Optional. PLANNED: send only after the progress service accepts it.
+             */
+            unitError?: 'wrong' | 'missing';
+            /**
+             * 2.43.0 (AGB-1442): help shown on this question before this answer. Absent or empty: answered without help. Optional. PLANNED: send only after the progress service accepts it.
+             *
+             * @maxItems 5
+             */
+            assistance?:
+              | []
+              | ['hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation']
+              | [
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation'
+                ]
+              | [
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation'
+                ]
+              | [
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation'
+                ]
+              | [
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation',
+                  'hint' | 'mix-up' | 'read-again' | 'show-me-how' | 'explanation'
+                ];
           };
         }
       | {
@@ -4434,6 +4520,19 @@ export interface TopicResponse {
   intervalDays: number | null;
   understoodAt: DashboardTime | null;
   habits: Habits;
+  /**
+   * 2.43.0 (AGB-1442): measurement units, apart from `cause`: a right number with a unit slip raises no misconception, gap or difficulty. Optional.
+   */
+  unitSlips?: {
+    /**
+     * Answers in this section whose unit was wrong or missing.
+     */
+    count: number;
+    /**
+     * Two or more unit slips on one question: suggest revising units.
+     */
+    needsRevision: boolean;
+  };
   rounds: RoundSummary[];
   ready?: Ready;
 }
